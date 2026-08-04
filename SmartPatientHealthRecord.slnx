@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="smartpatienthealthrecord.client/smartpatienthealthrecord.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="SmartPatientHealthRecord.Server/SmartPatientHealthRecord.Server.csproj" />
+</Solution>

@@ -1,0 +1,76 @@
+using Microsoft.EntityFrameworkCore;
+using SmartPatientHealthRecord.Server.Models;
+
+namespace SmartPatientHealthRecord.Server.Data
+{
+    public class ApplicationDbContext : DbContext
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        // Authentication
+        public DbSet<User> Users { get; set; }
+
+        // Main Modules
+        public DbSet<Patient> Patients { get; set; }
+
+        public DbSet<Doctor> Doctors { get; set; }
+
+        public DbSet<Hospital> Hospitals { get; set; }
+
+        public DbSet<HospitalStaff> HospitalStaffs { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    base.OnModelCreating(modelBuilder);
+
+    modelBuilder.Entity<User>()
+        .HasIndex(u => u.Username)
+        .IsUnique();
+
+    // Patient -> User (One to One)
+    modelBuilder.Entity<Patient>()
+        .HasOne(p => p.User)
+        .WithOne(u => u.Patient)
+        .HasForeignKey<Patient>(p => p.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Doctor -> User (One to One)
+    modelBuilder.Entity<Doctor>()
+        .HasOne(d => d.User)
+        .WithOne(u => u.Doctor)
+        .HasForeignKey<Doctor>(d => d.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Hospital -> User (One to One)
+    modelBuilder.Entity<Hospital>()
+        .HasOne(h => h.User)
+        .WithOne(u => u.Hospital)
+        .HasForeignKey<Hospital>(h => h.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Hospital Staff -> User (One to One)
+    modelBuilder.Entity<HospitalStaff>()
+        .HasOne(s => s.User)
+        .WithOne(u => u.HospitalStaff)
+        .HasForeignKey<HospitalStaff>(s => s.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Doctor -> Hospital (Many Doctors -> One Hospital)
+    modelBuilder.Entity<Doctor>()
+        .HasOne(d => d.Hospital)
+        .WithMany(h => h.Doctors)
+        .HasForeignKey(d => d.HospitalId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Hospital Staff -> Hospital (Many Staff -> One Hospital)
+    modelBuilder.Entity<HospitalStaff>()
+        .HasOne(s => s.Hospital)
+        .WithMany(h => h.Staffs)
+        .HasForeignKey(s => s.HospitalId)
+        .OnDelete(DeleteBehavior.Restrict);
+}
+    }
+}
