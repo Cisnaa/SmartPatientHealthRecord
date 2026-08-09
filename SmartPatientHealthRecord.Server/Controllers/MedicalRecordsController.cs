@@ -1,0 +1,114 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SmartPatientHealthRecord.Server.Data;
+using SmartPatientHealthRecord.Server.DTOs;
+using SmartPatientHealthRecord.Server.Models;
+using System.Security.Claims;
+
+namespace SmartPatientHealthRecord.Server.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class MedicalRecordsController : ControllerBase
+    {
+        private readonly ApplicationDbContext _context;
+
+        public MedicalRecordsController(ApplicationDbContext context) => _context = context;
+
+        [HttpGet("my")]
+        [Authorize(Roles = "Patient")]
+        public async Task<ActionResult<IEnumerable<MedicalRecordDto>>> GetMyRecords()
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+
+            var records = await _context.MedicalRecords
+                .Include(record => record.Doctor)
+                .AsNoTracking()
+                .Where(record => record.Patient.UserId == userId)
+                .OrderByDescending(record => record.CreatedAt)
+                .ToListAsync();
+
+            return Ok(records.Select(ToDto));
+        }
+
+        [HttpGet("patient/{patientId:int}")]
+        [Authorize(Roles = "Doctor")]
+        public async Task<ActionResult<IEnumerable<MedicalRecordDto>>> GetPatientRecords(int patientId)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+
+            var doctorExists = await _context.Doctors.AnyAsync(doctor => doctor.UserId == userId);
+            if (!doctorExists) return Forbid();
+
+            var patientExists = await _context.Patients.AnyAsync(patient => patient.PatientId == patientId);
+            if (!patientExists) return NotFound("Patient was not found.");
+
+            var records = await _context.MedicalRecords
+                .Include(record => record.Doctor)
+                .AsNoTracking()
+                .Where(record => record.PatientId == patientId)
+                .OrderByDescending(record => record.CreatedAt)
+                .ToListAsync();
+
+            return Ok(records.Select(ToDto));
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Doctor")]
+        public async Task<ActionResult<MedicalRecordDto>> Create(CreateMedicalRecordDto request)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.UserId == userId);
+            if (doctor == null) return Forbid();
+
+            var patientExists = await _context.Patients.AnyAsync(patient => patient.PatientId == request.PatientId);
+            if (!patientExists) return NotFound("Patient was not found.");
+
+            var record = new MedicalRecord
+            {
+                PatientId = request.PatientId,
+                DoctorId = doctor.DoctorId,
+                Diagnosis = request.Diagnosis.Trim(),
+                Symptoms = request.Symptoms.Trim(),
+                Notes = request.Notes.Trim(),
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.MedicalRecords.Add(record);
+            await _context.SaveChangesAsync();
+
+            var response = new MedicalRecordDto
+            {
+                MedicalRecordId = record.MedicalRecordId,
+                PatientId = record.PatientId,
+                DoctorId = doctor.DoctorId,
+                DoctorName = doctor.FullName,
+                Diagnosis = record.Diagnosis,
+                Symptoms = record.Symptoms,
+                Notes = record.Notes,
+                CreatedAt = record.CreatedAt
+            };
+
+            return CreatedAtAction(nameof(GetPatientRecords), new { patientId = record.PatientId }, response);
+        }
+
+        private bool TryGetUserId(out int userId) => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+
+        private static MedicalRecordDto ToDto(MedicalRecord record) => new()
+        {
+            MedicalRecordId = record.MedicalRecordId,
+            PatientId = record.PatientId,
+            DoctorId = record.DoctorId,
+            DoctorName = record.Doctor.FullName,
+            Diagnosis = record.Diagnosis,
+            Symptoms = record.Symptoms,
+            Notes = record.Notes,
+            CreatedAt = record.CreatedAt
+        };
+    }
+}

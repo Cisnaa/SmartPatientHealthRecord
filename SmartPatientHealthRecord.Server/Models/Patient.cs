@@ -31,5 +31,7 @@ namespace SmartPatientHealthRecord.Server.Models
         public string Address { get; set; } = string.Empty;
 
         public string EmergencyContact { get; set; } = string.Empty;
+
+        public ICollection<MedicalRecord> MedicalRecords { get; set; } = new List<MedicalRecord>();
     }
 }

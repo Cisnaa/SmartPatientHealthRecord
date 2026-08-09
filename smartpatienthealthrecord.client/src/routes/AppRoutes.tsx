@@ -4,6 +4,7 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import PatientDashboard from "../pages/PatientDashboard";
 import PatientProfile from "../pages/PatientProfile";
+import MedicalRecords from "../pages/MedicalRecords";
 import ProtectedRoute from "./ProtectedRoute";
 
 function AppRoutes() {
@@ -17,6 +18,7 @@ function AppRoutes() {
         <Route element={<ProtectedRoute allowedRoles={["Patient"]} />}>
           <Route path="/dashboard" element={<PatientDashboard />} />
           <Route path="/profile" element={<PatientProfile />} />
+          <Route path="/medical-records" element={<MedicalRecords />} />
         </Route>
       </Routes>
     </BrowserRouter>

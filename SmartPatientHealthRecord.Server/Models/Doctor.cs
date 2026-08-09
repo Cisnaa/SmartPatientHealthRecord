@@ -27,5 +27,7 @@ namespace SmartPatientHealthRecord.Server.Models
         public int? HospitalId { get; set; }
 
         public Hospital? Hospital { get; set; }
+
+        public ICollection<MedicalRecord> MedicalRecords { get; set; } = new List<MedicalRecord>();
     }
 }
