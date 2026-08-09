@@ -1,74 +1,338 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect, useState, type ComponentType } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
+import { getPatientProfile } from "../services/patientService";
+import type { PatientProfile as PatientProfileType } from "../types/auth";
+
+// Public pages
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 
+// Patient pages
 import PatientDashboard from "../pages/PatientDashboard";
 import PatientProfile from "../pages/PatientProfile";
+import Prescriptions from "../pages/Prescriptions";
 import MedicalRecords from "../pages/MedicalRecords";
+import LabReports from "../pages/LabReports";
+import AISummary from "../pages/AISummary";
+import MedicalTimeline from "../pages/MedicalTimeline";
+import SearchRecords from "../pages/SearchRecords";
+import Notifications from "../pages/Notifications";
+import Settings from "../pages/Settings";
+import Help from "../pages/Help";
 
+// Doctor pages
 import DoctorDashboard from "../pages/DoctorDashboard";
 import DoctorProfile from "../pages/DoctorProfile";
 import DoctorPatients from "../pages/DoctorPatients";
 import DoctorPatientDetails from "../pages/DoctorPatientDetails";
+import DoctorMedicalRecords from "../pages/DoctorMedicalRecords";
+import DoctorNotifications from "../pages/DoctorNotifications";
+import DoctorSettings from "../pages/DoctorSettings";
+import DoctorHelp from "../pages/DoctorHelp";
 
 import ProtectedRoute from "./ProtectedRoute";
+
+
+// ----------------------------------------------------
+// Patient page wrapper
+// Loads the currently logged-in patient's details
+// and passes them to pages that require "patient"
+// ----------------------------------------------------
+
+interface PatientPageRouteProps {
+  Component: ComponentType<{ patient: PatientProfileType }>;
+}
+
+function PatientPageRoute({
+  Component,
+}: PatientPageRouteProps) {
+  const [patient, setPatient] =
+    useState<PatientProfileType | null>(null);
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    getPatientProfile()
+      .then((response) => {
+        setPatient(response.data);
+      })
+      .catch((error) => {
+        console.error(
+          "Failed to load patient profile:",
+          error
+        );
+
+        setError(true);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-100">
+        <p className="text-gray-500">
+          Loading patient information...
+        </p>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !patient) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-100">
+        <div className="rounded-xl bg-white p-8 text-center shadow">
+          <h2 className="text-xl font-bold text-red-600">
+            Unable to load patient information
+          </h2>
+
+          <p className="mt-2 text-gray-500">
+            Please login again.
+          </p>
+
+          <button
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("user");
+              window.location.href = "/login";
+            }}
+            className="mt-5 rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+          >
+            Login Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Pass the actual logged-in patient
+  return <Component patient={patient} />;
+}
+
+
+// ----------------------------------------------------
+// Main Routes
+// ----------------------------------------------------
 
 function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
 
-        {/* Public Pages */}
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        {/* =========================
+            PUBLIC PAGES
+        ========================= */}
 
-        {/* Patient Pages */}
-        <Route element={<ProtectedRoute allowedRoles={["Patient"]} />}>
+        <Route
+          path="/"
+          element={<Login />}
+        />
+
+        <Route
+          path="/login"
+          element={<Login />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+
+        {/* =========================
+            PATIENT PAGES
+        ========================= */}
+
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={["Patient"]}
+            />
+          }
+        >
+
+          {/* Dashboard */}
           <Route
             path="/dashboard"
             element={<PatientDashboard />}
           />
 
+          {/* Profile */}
           <Route
             path="/profile"
             element={<PatientProfile />}
           />
 
+          {/* Medical Records */}
           <Route
             path="/medical-records"
             element={<MedicalRecords />}
           />
+
+          {/* Prescriptions */}
+          <Route
+            path="/prescriptions"
+            element={
+              <PatientPageRoute
+                Component={Prescriptions}
+              />
+            }
+          />
+
+          {/* Lab Reports */}
+          <Route
+            path="/lab-reports"
+            element={
+              <PatientPageRoute
+                Component={LabReports}
+              />
+            }
+          />
+
+          {/* AI Summary */}
+          <Route
+            path="/ai-summary"
+            element={
+              <PatientPageRoute
+                Component={AISummary}
+              />
+            }
+          />
+
+          {/* Medical Timeline */}
+          <Route
+            path="/medical-timeline"
+            element={
+              <PatientPageRoute
+                Component={MedicalTimeline}
+              />
+            }
+          />
+
+          {/* Search Records */}
+          <Route
+            path="/search-records"
+            element={
+              <PatientPageRoute
+                Component={SearchRecords}
+              />
+            }
+          />
+
+          {/* Notifications */}
+          <Route
+            path="/notifications"
+            element={
+              <PatientPageRoute
+                Component={Notifications}
+              />
+            }
+          />
+
+          {/* Settings */}
+          <Route
+            path="/settings"
+            element={
+              <PatientPageRoute
+                Component={Settings}
+              />
+            }
+          />
+
+          {/* Help */}
+          <Route
+            path="/help"
+            element={
+              <PatientPageRoute
+                Component={Help}
+              />
+            }
+          />
+
         </Route>
 
-        {/* Doctor Pages */}
-        <Route element={<ProtectedRoute allowedRoles={["Doctor"]} />}>
+
+        {/* =========================
+            DOCTOR PAGES
+        ========================= */}
+
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={["Doctor"]}
+            />
+          }
+        >
+
+          {/* Doctor Dashboard */}
           <Route
             path="/doctor-dashboard"
             element={<DoctorDashboard />}
           />
 
+          {/* Doctor Profile */}
           <Route
             path="/doctor/profile"
             element={<DoctorProfile />}
           />
 
+          {/* Patients */}
           <Route
             path="/doctor/patients"
             element={<DoctorPatients />}
           />
 
+          {/* Patient Details */}
           <Route
             path="/doctor/patients/:id"
             element={<DoctorPatientDetails />}
           />
+
+          {/* Medical Records */}
+          <Route
+            path="/doctor/medical-records"
+            element={<DoctorMedicalRecords />}
+          />
+
+          {/* Notifications */}
+          <Route
+            path="/doctor/notifications"
+            element={<DoctorNotifications />}
+          />
+
+          {/* Settings */}
+          <Route
+            path="/doctor/settings"
+            element={<DoctorSettings />}
+          />
+
+          {/* Help */}
+          <Route
+            path="/doctor/help"
+            element={<DoctorHelp />}
+          />
+
         </Route>
 
-        {/* Unknown URL */}
+
+        {/* =========================
+            UNKNOWN URL
+        ========================= */}
+
         <Route
           path="*"
-          element={<Login />}
+          element={<Navigate to="/login" replace />}
         />
 
       </Routes>

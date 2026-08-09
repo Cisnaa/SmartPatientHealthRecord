@@ -30,6 +30,46 @@ namespace SmartPatientHealthRecord.Server.Controllers
             return Ok(ToProfileDto(doctor));
         }
 
+        [HttpPut("profile")]
+        public async Task<ActionResult<DoctorProfileDto>> UpdateProfile(
+            UpdateDoctorProfileDto request)
+        {
+            if (!TryGetUserId(out var userId))
+                return Unauthorized();
+
+            if (string.IsNullOrWhiteSpace(request.FullName))
+                return BadRequest("Full name is required.");
+
+            if (string.IsNullOrWhiteSpace(request.Specialization))
+                return BadRequest("Specialization is required.");
+
+            if (string.IsNullOrWhiteSpace(request.Phone))
+                return BadRequest("Phone number is required.");
+
+            if (string.IsNullOrWhiteSpace(request.Email))
+                return BadRequest("Email is required.");
+
+            var doctor = await _context.Doctors
+                .Include(d => d.User)
+                .Include(d => d.Hospital)
+                .FirstOrDefaultAsync(d => d.UserId == userId);
+
+            if (doctor == null)
+                return NotFound("Doctor profile was not found.");
+
+            // Editable doctor information
+            doctor.FullName = request.FullName.Trim();
+            doctor.Specialization = request.Specialization.Trim();
+            doctor.Phone = request.Phone.Trim();
+
+            // Email belongs to the User account
+            doctor.User.Email = request.Email.Trim();
+
+            await _context.SaveChangesAsync();
+
+            return Ok(ToProfileDto(doctor));
+        }
+
         [HttpGet("patients")]
         public async Task<ActionResult<IEnumerable<DoctorPatientDto>>> SearchPatients([FromQuery] string? query)
         {
