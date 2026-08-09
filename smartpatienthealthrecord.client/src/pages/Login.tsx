@@ -25,6 +25,8 @@ export default function Login() {
 
       if (session.role === "Patient") {
         navigate("/dashboard", { replace: true });
+      } else if (session.role === "Doctor") {
+        navigate("/doctor-dashboard", { replace: true });
       } else {
         setError(`${session.role} dashboard is not available yet.`);
       }

@@ -24,10 +24,10 @@ namespace SmartPatientHealthRecord.Server.Controllers
         {
             var result = await _authService.Register(request);
 
-            if (!result)
-                return BadRequest("Username already exists");
+            if (result == null)
+                return BadRequest("Username already exists or role is invalid");
 
-            return Ok("Registration Successful");
+            return Ok(result);
         }
 
         // =========================

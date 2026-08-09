@@ -3,6 +3,7 @@ namespace SmartPatientHealthRecord.Server.DTOs
     public class PatientProfileDto
     {
         public int PatientId { get; init; }
+        public string PatientCode { get; init; } = string.Empty;
         public string FullName { get; init; } = string.Empty;
         public string Gender { get; init; } = string.Empty;
         public DateTime DOB { get; init; }

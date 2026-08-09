@@ -4,8 +4,10 @@ using SmartPatientHealthRecord.Server.Helpers;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Security.Claims;
 using SmartPatientHealthRecord.Server.Services;
 var builder = WebApplication.CreateBuilder(args);
+
 
 // Add controllers
 builder.Services.AddControllers();
@@ -30,28 +32,70 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters =
-    new TokenValidationParameters
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
 
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
 
-        ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(
+                    builder.Configuration["Jwt:Key"]!))
+        };
 
-        IssuerSigningKey =
-        new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(
-                builder.Configuration["Jwt:Key"]!))
-    };
-    
-});
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                Console.WriteLine(
+                    "========== JWT AUTH FAILED =========="
+                );
+
+                Console.WriteLine(
+                    context.Exception.ToString()
+                );
+
+                Console.WriteLine(
+                    "====================================="
+                );
+
+                return Task.CompletedTask;
+            },
+
+            OnTokenValidated = context =>
+            {
+                Console.WriteLine(
+                    "========== JWT VALIDATED SUCCESSFULLY =========="
+                );
+
+                Console.WriteLine(
+                    $"User: {context.Principal?.Identity?.Name}"
+                );
+
+                Console.WriteLine(
+                    $"Role: {context.Principal?.FindFirst(ClaimTypes.Role)?.Value}"
+                );
+
+                Console.WriteLine(
+                    $"UserId: {context.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value}"
+                );
+
+                Console.WriteLine(
+                    "================================================"
+                );
+
+                return Task.CompletedTask;
+            }
+        };
+    });
 
 var app = builder.Build();
 app.UseCors("AllowFrontend");

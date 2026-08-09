@@ -8,6 +8,9 @@ namespace SmartPatientHealthRecord.Server.Models
         [Key]
         public int PatientId { get; set; }
 
+        [Required]
+        public string PatientCode { get; set; } = string.Empty;
+
         [ForeignKey("User")]
         public int UserId { get; set; }
 
@@ -16,7 +19,7 @@ namespace SmartPatientHealthRecord.Server.Models
         [Required]
         public string FullName { get; set; } = string.Empty;
 
-        public string AadhaarNumber { get; set; } = string.Empty;
+        public string? AadhaarNumber { get; set; }
 
         public string Gender { get; set; } = string.Empty;
 

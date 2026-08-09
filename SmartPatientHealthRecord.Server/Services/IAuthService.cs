@@ -4,7 +4,7 @@ namespace SmartPatientHealthRecord.Server.Services
 {
     public interface IAuthService
     {
-        Task<bool> Register(RegisterRequest request);
+        Task<RegisterResponseDto?> Register(RegisterRequest request);
 
         Task<LoginResponseDto?> Login(LoginDto request);
     }

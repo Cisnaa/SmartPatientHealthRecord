@@ -8,6 +8,9 @@ namespace SmartPatientHealthRecord.Server.Models
         [Key]
         public int HospitalId { get; set; }
 
+        [Required]
+        public string HospitalCode { get; set; } = string.Empty;
+
         [ForeignKey("User")]
         public int UserId { get; set; }
 

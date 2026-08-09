@@ -52,11 +52,16 @@ export default function PatientProfile() {
       {error && <div className="mb-4 rounded-xl bg-red-100 p-4 text-red-700">{error}</div>}
       <div className="max-w-4xl rounded-2xl bg-white p-8 shadow-lg">
         <div className="mb-8 flex items-start justify-between">
-          <div><div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-600 text-3xl font-bold text-white">{patient.fullName.charAt(0)}</div><h2 className="mt-4 text-2xl font-bold">{patient.fullName}</h2><p className="text-gray-500">Patient ID: PT-{patient.patientId}</p></div>
+          <div><div className="flex h-20 w-20 items-center justify-center rounded-full bg-blue-600 text-3xl font-bold text-white">{patient.fullName.charAt(0)}</div><h2 className="mt-4 text-2xl font-bold">{patient.fullName}</h2><p className="text-gray-500">
+  Patient ID: {patient.patientCode}
+</p></div>
           <button onClick={() => editing ? save() : setEditing(true)} disabled={saving} className="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-60">{editing ? (saving ? "Saving..." : "Save Profile") : "Edit Profile"}</button>
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <div><label className="font-semibold">Patient ID</label><p>PT-{patient.patientId}</p></div>
+          <div>
+  <label className="font-semibold">Patient ID</label>
+  <p>{patient.patientCode}</p>
+</div>
           {fields.map(([label, field, type]) => <div key={field}><label className="font-semibold">{label}</label>{editing ? <input type={type} value={type === "date" ? String(patient[field]).slice(0, 10) : String(patient[field] ?? "")} onChange={(e) => setField(field, e.target.value)} className="mt-1 w-full rounded border p-2" /> : <p>{type === "date" ? new Date(String(patient[field])).toLocaleDateString() : String(patient[field] ?? "Not provided")}</p>}</div>)}
           <div className="sm:col-span-2"><label className="font-semibold">Address</label>{editing ? <textarea value={patient.address} onChange={(e) => setField("address", e.target.value)} className="mt-1 w-full rounded border p-2" /> : <p>{patient.address}</p>}</div>
         </div>

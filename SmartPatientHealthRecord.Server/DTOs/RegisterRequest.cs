@@ -10,7 +10,6 @@ namespace SmartPatientHealthRecord.Server.DTOs
 
         // Patient
         public string FullName { get; set; } = "";
-        public string AadhaarNumber { get; set; } = "";
         public string Gender { get; set; } = "";
         public DateTime DOB { get; set; }
         public string Occupation { get; set; } = "";

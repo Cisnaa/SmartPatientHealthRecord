@@ -1,0 +1,10 @@
+{
+"SpaProxyServer": {
+"ServerUrl": "https://localhost:54423",
+"RedirectUrl": "",
+"LaunchCommand": "npm run dev",
+"WorkingDirectory": "C:\\Users\\LENOVO\\Desktop\\FinalYearPro\\SmartPatientHealthRecord\\SmartPatientHealthRecord.Server\\..\\smartpatienthealthrecord.client",
+"MaxTimeoutInSeconds": "120",
+"KeepRunning": "false"
+}
+}

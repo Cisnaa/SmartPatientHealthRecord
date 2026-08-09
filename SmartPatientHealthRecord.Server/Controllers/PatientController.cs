@@ -76,6 +76,7 @@ namespace SmartPatientHealthRecord.Server.Controllers
             return new PatientProfileDto
             {
                 PatientId = patient.PatientId,
+                PatientCode = patient.PatientCode,
                 FullName = patient.FullName,
                 Gender = patient.Gender,
                 DOB = patient.DOB,

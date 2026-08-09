@@ -31,6 +31,9 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DoctorId"));
 
                     b.Property<string>("AadhaarNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DoctorCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -73,6 +76,10 @@ namespace SmartPatientHealthRecord.Server.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("HospitalId"));
+
+                    b.Property<string>("HospitalCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("HospitalName")
                         .IsRequired()
@@ -187,7 +194,6 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PatientId"));
 
                     b.Property<string>("AadhaarNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Address")
@@ -214,6 +220,10 @@ namespace SmartPatientHealthRecord.Server.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Occupation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PatientCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

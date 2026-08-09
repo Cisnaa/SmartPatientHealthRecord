@@ -10,6 +10,13 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterResponse {
+  success: boolean;
+  message: string;
+  role: string;
+  displayId: string;
+}
+
 export interface LoginResponse {
   token: string;
   userId: number;
@@ -19,6 +26,7 @@ export interface LoginResponse {
 
 export interface PatientProfile {
   patientId: number;
+  patientCode: string;
   fullName: string;
   gender: string;
   dob: string;
@@ -29,4 +37,7 @@ export interface PatientProfile {
   email?: string;
 }
 
-export type UpdatePatientProfile = Omit<PatientProfile, "patientId">;
+export type UpdatePatientProfile = Omit<
+  PatientProfile,
+  "patientId" | "patientCode"
+>;

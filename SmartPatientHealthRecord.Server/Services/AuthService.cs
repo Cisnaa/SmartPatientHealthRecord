@@ -18,13 +18,13 @@ namespace SmartPatientHealthRecord.Server.Services
             _jwtService = jwtService;
         }
 
-        public async Task<bool> Register(RegisterRequest request)
+        public async Task<RegisterResponseDto?> Register(RegisterRequest request)
 {
     var existingUser = await _context.Users
         .FirstOrDefaultAsync(x => x.Username == request.Username);
 
     if (existingUser != null)
-        return false;
+        return null;
 
     var user = new User
     {
@@ -38,6 +38,8 @@ namespace SmartPatientHealthRecord.Server.Services
     _context.Users.Add(user);
     await _context.SaveChangesAsync();
 
+    string displayId;
+
     switch (request.Role.ToLower())
     {
         case "patient":
@@ -46,7 +48,6 @@ namespace SmartPatientHealthRecord.Server.Services
             {
                 UserId = user.Id,
                 FullName = request.FullName,
-                AadhaarNumber = request.AadhaarNumber,
                 Gender = request.Gender,
                 DOB = request.DOB,
                 Occupation = request.Occupation,
@@ -55,6 +56,10 @@ namespace SmartPatientHealthRecord.Server.Services
                 Address = request.Address,
                 EmergencyContact = request.EmergencyContact
             });
+            await _context.SaveChangesAsync();
+            var patient = await _context.Patients.SingleAsync(item => item.UserId == user.Id);
+            patient.PatientCode = $"PT-{patient.PatientId:D5}";
+            displayId = patient.PatientCode;
 
             break;
 
@@ -64,11 +69,14 @@ namespace SmartPatientHealthRecord.Server.Services
             {
                 UserId = user.Id,
                 FullName = request.FullName,
-                AadhaarNumber = request.AadhaarNumber,
                 MedicalRegistrationNumber = request.MedicalRegistrationNumber,
                 Specialization = request.Specialization,
                 Phone = request.Phone
             });
+            await _context.SaveChangesAsync();
+            var doctor = await _context.Doctors.SingleAsync(item => item.UserId == user.Id);
+            doctor.DoctorCode = $"DR-{doctor.DoctorId:D5}";
+            displayId = doctor.DoctorCode;
 
             break;
 
@@ -83,13 +91,25 @@ namespace SmartPatientHealthRecord.Server.Services
                 Location = request.Location,
                 Phone = request.Phone
             });
+            await _context.SaveChangesAsync();
+            var hospital = await _context.Hospitals.SingleAsync(item => item.UserId == user.Id);
+            hospital.HospitalCode = $"HOS-{hospital.HospitalId:D5}";
+            displayId = hospital.HospitalCode;
 
             break;
+        default:
+            return null;
     }
 
     await _context.SaveChangesAsync();
 
-    return true;
+    return new RegisterResponseDto
+    {
+        Success = true,
+        Message = "Registration successful",
+        Role = request.Role,
+        DisplayId = displayId
+    };
 }
 
         public async Task<LoginResponseDto?> Login(LoginDto request)
