@@ -6,6 +6,6 @@ namespace SmartPatientHealthRecord.Server.Services
     {
         Task<bool> Register(RegisterRequest request);
 
-        Task<string?> Login(LoginDto request);
+        Task<LoginResponseDto?> Login(LoginDto request);
     }
 }

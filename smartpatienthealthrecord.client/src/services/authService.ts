@@ -1,11 +1,12 @@
-import axios from "axios";
+import api from "./api";
+import type { LoginRequest, LoginResponse } from "../types/auth";
 
-const API = "http://localhost:5079/api/Auth";
+const API = "/Auth";
 
 export const register = async (data: any) => {
-  return axios.post(`${API}/register`, data);
+  return api.post(`${API}/register`, data);
 };
 
-export const login = async (data: any) => {
-  return axios.post(`${API}/login`, data);
+export const login = async (data: LoginRequest) => {
+  return api.post<LoginResponse>(`${API}/login`, data);
 };

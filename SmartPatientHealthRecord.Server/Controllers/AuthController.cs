@@ -35,17 +35,14 @@ namespace SmartPatientHealthRecord.Server.Controllers
         // =========================
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginDto request)
-        {
-            var token = await _authService.Login(request);
+public async Task<IActionResult> Login(LoginDto request)
+{
+    var result = await _authService.Login(request);
 
-            if (token == null)
-                return Unauthorized("Invalid Username or Password");
+    if (result == null)
+        return Unauthorized("Invalid Username or Password");
 
-            return Ok(new
-            {
-                token
-            });
-        }
+    return Ok(result);
+}
     }
 }

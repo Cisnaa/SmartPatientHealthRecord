@@ -20,6 +20,7 @@ namespace SmartPatientHealthRecord.Server.Helpers
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub,user.Id.ToString()),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.Username),
                 new Claim(ClaimTypes.Role,user.Role)
             };

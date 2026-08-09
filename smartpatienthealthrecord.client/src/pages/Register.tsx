@@ -3,7 +3,6 @@ import PatientForm from "../components/PatientForm";
 import DoctorForm from "../components/DoctorForm";
 import HospitalForm from "../components/HospitalForm";
 import LivePreview from "../components/LivePreview";
-import { register } from "../services/authService";
 
 export default function Register() {
   const [role, setRole] = useState("Patient");

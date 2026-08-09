@@ -1,27 +1,37 @@
 import { useState } from "react";
 import { login } from "../services/authService";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = async () => {
+    setError("");
+    setIsSubmitting(true);
+
     try {
-      const response = await login({
-        username,
-        password,
-      });
+      const response = await login({ username, password });
+      const session = response.data;
+      localStorage.setItem("token", session.token);
+      localStorage.setItem("user", JSON.stringify({
+        userId: session.userId,
+        username: session.username,
+        role: session.role,
+      }));
 
-      // Temporary until JWT is implemented
-      localStorage.setItem("token", response.data);
-
-      alert("Login Successful");
-
-      window.location.href = "/dashboard";
-    } catch (error) {
-      alert("Invalid Username or Password");
-      console.error(error);
+      if (session.role === "Patient") {
+        navigate("/dashboard", { replace: true });
+      } else {
+        setError(`${session.role} dashboard is not available yet.`);
+      }
+    } catch {
+      setError("Invalid username or password.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -74,11 +84,18 @@ export default function Login() {
             onChange={(e) => setPassword(e.target.value)}
           />
 
+          {error && (
+            <p className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+              {error}
+            </p>
+          )}
+
           <button
             onClick={handleLogin}
+            disabled={isSubmitting}
             className="w-full bg-blue-700 text-white rounded-lg p-3 hover:bg-blue-800"
           >
-            Login
+            {isSubmitting ? "Signing in..." : "Login"}
           </button>
 
           <p className="mt-5 text-center">

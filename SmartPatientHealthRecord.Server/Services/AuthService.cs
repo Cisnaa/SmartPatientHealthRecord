@@ -2,6 +2,7 @@ using BCrypt.Net;
 using Microsoft.EntityFrameworkCore;
 using SmartPatientHealthRecord.Server.Data;
 using SmartPatientHealthRecord.Server.DTOs;
+using SmartPatientHealthRecord.Server.Helpers;
 using SmartPatientHealthRecord.Server.Models;
 
 namespace SmartPatientHealthRecord.Server.Services
@@ -9,10 +10,12 @@ namespace SmartPatientHealthRecord.Server.Services
     public class AuthService : IAuthService
     {
         private readonly ApplicationDbContext _context;
+        private readonly JwtService _jwtService;
 
-        public AuthService(ApplicationDbContext context)
+        public AuthService(ApplicationDbContext context, JwtService jwtService)
         {
             _context = context;
+            _jwtService = jwtService;
         }
 
         public async Task<bool> Register(RegisterRequest request)
@@ -89,7 +92,7 @@ namespace SmartPatientHealthRecord.Server.Services
     return true;
 }
 
-        public async Task<string?> Login(LoginDto request)
+        public async Task<LoginResponseDto?> Login(LoginDto request)
         {
             var user = await _context.Users
                 .FirstOrDefaultAsync(x => x.Username == request.Username);
@@ -104,9 +107,13 @@ namespace SmartPatientHealthRecord.Server.Services
             if (!verified)
                 return null;
 
-            // Temporary login success.
-            // We'll generate JWT in the next step.
-            return "LOGIN_SUCCESS";
+            return new LoginResponseDto
+            {
+                Token = _jwtService.GenerateToken(user),
+                UserId = user.Id,
+                Username = user.Username,
+                Role = user.Role
+            };
         }
     }
 }
