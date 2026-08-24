@@ -30,6 +30,34 @@ namespace SmartPatientHealthRecord.Server.Controllers
             return Ok(ToProfileDto(doctor));
         }
 
+        [HttpGet("dashboard")]
+        public async Task<ActionResult<DoctorDashboardDto>> GetDashboard()
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+
+            var doctor = await _context.Doctors.AsNoTracking()
+                .FirstOrDefaultAsync(item => item.UserId == userId);
+            if (doctor == null) return Forbid();
+
+            var records = _context.MedicalRecords.AsNoTracking()
+                .Include(record => record.Patient)
+                .Where(record => record.DoctorId == doctor.DoctorId);
+
+            return Ok(new DoctorDashboardDto
+            {
+                ActivePatients = await records.Select(record => record.PatientId).Distinct().CountAsync(),
+                TotalRecords = await records.CountAsync(),
+                RecentReports = await records.OrderByDescending(record => record.CreatedAt).Take(5)
+                    .Select(record => new DashboardMedicalRecordDto
+                    {
+                        MedicalRecordId = record.MedicalRecordId,
+                        PatientName = record.Patient.FullName,
+                        Diagnosis = record.Diagnosis,
+                        CreatedAt = record.CreatedAt
+                    }).ToListAsync()
+            });
+        }
+
         [HttpPut("profile")]
         public async Task<ActionResult<DoctorProfileDto>> UpdateProfile(
             UpdateDoctorProfileDto request)

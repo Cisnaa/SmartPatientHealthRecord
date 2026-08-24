@@ -31,8 +31,8 @@ export default function DoctorSidebar() {
       className={({ isActive }) =>
         `flex items-center gap-4 px-6 py-4 ${
           isActive
-            ? "bg-blue-700"
-            : "hover:bg-blue-800"
+            ? "bg-emerald-700 text-white"
+            : "text-emerald-100 hover:bg-emerald-900"
         }`
       }
     >
@@ -42,16 +42,16 @@ export default function DoctorSidebar() {
   );
 
   return (
-    <aside className="flex h-screen w-64 flex-col bg-blue-900 text-white">
+    <aside className="flex h-screen w-64 shrink-0 flex-col bg-emerald-950 text-white">
 
       {/* Logo */}
 
-      <div className="border-b border-blue-800 px-6 py-6">
+      <div className="border-b border-emerald-900 px-6 py-6">
         <h1 className="text-2xl font-bold">
           MediRegister
         </h1>
 
-        <p className="mt-1 text-sm text-blue-200">
+        <p className="mt-1 text-sm text-emerald-200">
           Doctor Portal
         </p>
       </div>
@@ -108,7 +108,7 @@ export default function DoctorSidebar() {
 
       <button
         onClick={logout}
-        className="flex items-center gap-4 px-6 py-4 text-left hover:bg-blue-800"
+        className="flex items-center gap-4 px-6 py-4 text-left text-emerald-100 hover:bg-emerald-900"
       >
         <LogOut size={20} />
         Logout

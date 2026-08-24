@@ -25,15 +25,15 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="flex h-screen w-64 flex-col bg-blue-900 text-white">
+    <aside className="flex h-screen w-64 shrink-0 flex-col bg-indigo-950 text-white">
 
       {/* Logo */}
-      <div className="border-b border-blue-800 p-6">
+      <div className="border-b border-indigo-900 p-6">
         <h1 className="text-2xl font-bold">
           MediRegister
         </h1>
 
-        <p className="text-sm text-blue-200">
+        <p className="text-sm text-indigo-200">
           Smart Patient Health Record
         </p>
       </div>
@@ -78,13 +78,13 @@ export default function Sidebar() {
         />
 
         <SidebarItem
-          to="/timeline"
+          to="/medical-timeline"
           icon={<CalendarDays size={20} />}
           text="Medical Timeline"
         />
 
         <SidebarItem
-          to="/search"
+          to="/search-records"
           icon={<Search size={20} />}
           text="Search Records"
         />
@@ -110,12 +110,12 @@ export default function Sidebar() {
       </nav>
 
       {/* Logout */}
-      <div className="border-t border-blue-800 p-2">
+      <div className="border-t border-indigo-900 p-2">
 
         <button
           type="button"
           onClick={logout}
-          className="flex w-full items-center gap-4 rounded-lg px-4 py-4 text-left transition hover:bg-blue-800"
+          className="flex w-full items-center gap-4 rounded-lg px-4 py-4 text-left transition hover:bg-indigo-900"
         >
           <LogOut size={20} />
 
@@ -147,8 +147,8 @@ function SidebarItem({
       className={({ isActive }) =>
         `flex items-center gap-4 px-6 py-4 transition ${
           isActive
-            ? "bg-blue-700"
-            : "hover:bg-blue-800"
+            ? "bg-indigo-700 text-white"
+            : "text-indigo-100 hover:bg-indigo-900"
         }`
       }
     >

@@ -24,12 +24,14 @@ export default function Login() {
       }));
 
       if (session.role === "Patient") {
-        navigate("/dashboard", { replace: true });
-      } else if (session.role === "Doctor") {
-        navigate("/doctor-dashboard", { replace: true });
-      } else {
-        setError(`${session.role} dashboard is not available yet.`);
-      }
+  navigate("/dashboard", { replace: true });
+} else if (session.role === "Doctor") {
+  navigate("/doctor-dashboard", { replace: true });
+} else if (session.role === "Hospital") {
+  navigate("/hospital-dashboard", { replace: true });
+} else {
+  setError(`${session.role} dashboard is not available yet.`);
+}
     } catch {
       setError("Invalid username or password.");
     } finally {

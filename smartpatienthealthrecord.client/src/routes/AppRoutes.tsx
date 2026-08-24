@@ -39,6 +39,10 @@ import DoctorHelp from "../pages/DoctorHelp";
 import ProtectedRoute from "./ProtectedRoute";
 
 
+import HospitalProfile from "../pages/HospitalProfile";
+import HospitalDashboard from "../pages/HospitalDashboard";
+import HospitalDepartments from "../pages/HospitalDepartments";
+
 // ----------------------------------------------------
 // Patient page wrapper
 // Loads the currently logged-in patient's details
@@ -323,6 +327,33 @@ function AppRoutes() {
             element={<DoctorHelp />}
           />
 
+        </Route>
+
+        {/* =========================
+            HOSPITAL PAGES
+        ========================= */}
+
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={["Hospital"]}
+            />
+          }
+        >
+          <Route
+            path="/hospital-dashboard"
+            element={<HospitalDashboard />}
+          />
+
+          <Route
+            path="/hospital/profile"
+            element={<HospitalProfile />}
+          />
+
+          <Route
+            path="/hospital/departments"
+            element={<HospitalDepartments />}
+          />
         </Route>
 
 

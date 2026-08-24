@@ -1,132 +1,20 @@
 import { useEffect, useState } from "react";
+import { AlertTriangle, CalendarDays, ClipboardList, FileText, RefreshCw, Users } from "lucide-react";
 import DoctorSidebar from "../components/DoctorSidebar";
 import DoctorTopBar from "../components/DoctorTopBar";
-import { getDoctorProfile, type DoctorProfile } from "../services/doctorService";
-
+import RoleStatCard from "../components/RoleStatCard";
+import { getDoctorDashboard, getDoctorProfile, type DoctorDashboardData, type DoctorProfile } from "../services/doctorService";
+const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value));
 export default function DoctorDashboard() {
-  const [doctor, setDoctor] = useState<DoctorProfile | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    getDoctorProfile()
-      .then((r) => setDoctor(r.data))
-      .catch(() => setError("Unable to load doctor dashboard."));
-  }, []);
-
-  if (error) {
-    return <div className="p-10 text-red-700">{error}</div>;
-  }
-
-  if (!doctor) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-gray-500">
-        Loading dashboard...
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex min-h-screen bg-gray-100">
-      <DoctorSidebar />
-
-      <div className="flex-1">
-        <DoctorTopBar doctor={doctor} />
-
-        <main className="p-8">
-          <h1 className="text-3xl font-bold">
-            Welcome, Dr. {doctor.fullName}
-          </h1>
-
-          <p className="mt-2 text-gray-500">
-            Doctor ID · {doctor.doctorCode}
-          </p>
-
-          <p className="text-gray-500">
-            {doctor.specialization} · Reg.{" "}
-            {doctor.medicalRegistrationNumber}
-          </p>
-
-          <p className="mt-2 text-gray-500">
-            Manage patient consultations and medical records securely.
-          </p>
-
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <Card
-              title="Doctor ID"
-              value={doctor.doctorCode}
-            />
-
-            <Card
-              title="Specialization"
-              value={doctor.specialization}
-            />
-
-            <Card
-              title="Registration No."
-              value={doctor.medicalRegistrationNumber}
-            />
-            <Card
-                title="Patients"
-                value="0"
-            />
-          </div>
-
-          <section className="mt-8 rounded-2xl bg-white p-6 shadow-md">
-            <h2 className="text-xl font-bold">
-              Practice Information
-            </h2>
-
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Info
-                label="Phone"
-                value={doctor.phone}
-              />
-
-              <Info
-                label="Email"
-                value={doctor.email || "Not provided"}
-              />
-
-              <Info
-                label="Hospital"
-                value={doctor.hospitalName || "Not linked"}
-              />
-            </dl>
-          </section>
-        </main>
-      </div>
-    </div>
-  );
+  const [doctor, setDoctor] = useState<DoctorProfile | null>(null); const [dashboard, setDashboard] = useState<DoctorDashboardData | null>(null); const [error, setError] = useState("");
+  useEffect(() => { Promise.all([getDoctorProfile(), getDoctorDashboard()]).then(([profile, data]) => { setDoctor(profile.data); setDashboard(data.data); }).catch(() => setError("Unable to load doctor dashboard.")); }, []);
+  if (error) return <div className="flex min-h-screen items-center justify-center bg-slate-100 text-red-700">{error}</div>;
+  if (!doctor || !dashboard) return <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-500">Loading dashboard...</div>;
+  return <div className="flex min-h-screen bg-slate-100"><DoctorSidebar/><div className="min-w-0 flex-1"><DoctorTopBar doctor={doctor}/><main className="mx-auto max-w-7xl p-5 md:p-8"><section><p className="text-sm font-semibold text-emerald-600">CLINICAL WORKSPACE</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Welcome, Dr. {doctor.fullName}</h1><p className="mt-2 text-slate-500">{doctor.specialization} · {doctor.doctorCode} · Registration {doctor.medicalRegistrationNumber}</p></section>
+    <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><RoleStatCard title="Today's Appointments" value="0" detail="No appointments scheduled" icon={CalendarDays} tone="emerald"/><RoleStatCard title="Active Patients" value={dashboard.activePatients} detail="Patients with your recorded care" icon={Users} tone="emerald"/><RoleStatCard title="Critical Alerts" value="—" detail="Not available yet" icon={AlertTriangle} tone="emerald"/><RoleStatCard title="Follow Ups" value="—" detail="Not available yet" icon={RefreshCw} tone="emerald"/></section>
+    <section className="mt-6 grid gap-6 xl:grid-cols-3"><Panel title="Today's Appointments" className="xl:col-span-2"><Empty text="No appointments scheduled."/></Panel><Panel title="Patient Summary"><Empty text="No patient selected."/></Panel></section>
+    <section className="mt-6 grid gap-6 xl:grid-cols-3"><Panel title="Recent Reports" className="xl:col-span-2">{dashboard.recentReports.length ? <div className="mt-3 divide-y divide-slate-100">{dashboard.recentReports.map(report => <div key={report.medicalRecordId} className="flex items-center gap-3 py-3"><span className="rounded-lg bg-emerald-50 p-2 text-emerald-600"><FileText size={17}/></span><div><p className="font-semibold text-slate-800">{report.diagnosis}</p><p className="text-sm text-slate-500">{report.patientName} · {date(report.createdAt)}</p></div></div>)}</div> : <Empty text="No reports available yet."/>}</Panel><article className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-6"><div className="flex items-center gap-2 text-emerald-700"><ClipboardList size={19}/><h2 className="font-bold">AI Clinical Insights</h2></div><p className="mt-4 text-sm leading-6 text-slate-600">No AI clinical insights are available yet. Insights will only appear when supported data is available.</p></article></section>
+  </main></div></div>;
 }
-
-const Card = ({
-  title,
-  value,
-}: {
-  title: string;
-  value: string;
-}) => (
-  <div className="rounded-2xl bg-white p-6 shadow-md">
-    <p className="text-gray-500">{title}</p>
-
-    <p className="mt-2 text-xl font-bold">
-      {value}
-    </p>
-  </div>
-);
-
-const Info = ({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) => (
-  <div>
-    <dt className="text-sm text-gray-400">
-      {label}
-    </dt>
-
-    <dd>{value}</dd>
-  </div>
-);
+function Panel({ title, className = "", children }: { title: string; className?: string; children: React.ReactNode }) { return <article className={`rounded-2xl bg-white p-6 shadow-sm ${className}`}><h2 className="text-lg font-bold text-slate-900">{title}</h2>{children}</article>; }
+function Empty({ text }: { text: string }) { return <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">{text}</p>; }

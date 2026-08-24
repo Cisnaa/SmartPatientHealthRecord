@@ -1,120 +1,28 @@
 import { useEffect, useState } from "react";
-
+import { Activity, CalendarDays, ClipboardList, FileText, HeartPulse, Pill, Plus, Sparkles, type LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
-import DashboardCard from "../components/DashboardCard";
-import PatientProfileCard from "../components/PatientProfileCard";
-import RecentActivity from "../components/RecentActivity";
-import QuickActions from "../components/QuickActions";
-
+import RoleStatCard from "../components/RoleStatCard";
 import { getPatientProfile } from "../services/patientService";
+import { getMyMedicalRecords, type MedicalRecord } from "../services/medicalRecordService";
 import type { PatientProfile } from "../types/auth";
+
+const date = (value: string) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value));
 
 export default function PatientDashboard() {
   const [patient, setPatient] = useState<PatientProfile | null>(null);
+  const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    getPatientProfile()
-      .then((response) => {
-        console.log("PATIENT PROFILE SUCCESS:", response.data);
-        setPatient(response.data);
-      })
-      .catch((error) => {
-        console.error("PATIENT PROFILE ERROR:", error);
-        console.error("STATUS:", error.response?.status);
-        console.error("RESPONSE:", error.response?.data);
-        console.error("URL:", error.config?.url);
-
-        setError(
-          `Dashboard API Error: ${
-            error.response?.status ?? "Unknown"
-          } - ${
-            typeof error.response?.data === "string"
-              ? error.response.data
-              : JSON.stringify(error.response?.data)
-          }`
-        );
-      });
-  }, []);
-
-  if (error) {
-    return (
-      <div className="min-h-screen p-10">
-        <h1 className="text-2xl font-bold text-red-700">
-          Dashboard Error
-        </h1>
-
-        <p className="mt-4 rounded-lg bg-red-50 p-4 text-red-700">
-          {error}
-        </p>
-      </div>
-    );
-  }
-
-  if (!patient) {
-    return (
-      <div className="flex min-h-screen items-center justify-center text-gray-500">
-        Loading dashboard...
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex h-screen bg-gray-100">
-      <Sidebar />
-
-      <div className="flex flex-1 flex-col overflow-auto">
-        <TopBar patient={patient} />
-
-        <div className="p-8">
-          <h1 className="text-3xl font-bold">
-            Welcome, {patient.fullName}
-          </h1>
-
-          <p className="mt-2 text-gray-500">
-            Manage your healthcare records securely.
-          </p>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            <DashboardCard
-              title="Medical Records"
-              value="0"
-              icon="Records"
-            />
-
-            <DashboardCard
-              title="Prescriptions"
-              value="0"
-              icon="Rx"
-            />
-
-            <DashboardCard
-              title="Lab Reports"
-              value="0"
-              icon="Lab"
-            />
-
-            <DashboardCard
-              title="Appointments"
-              value="0"
-              icon="Appt"
-            />
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2">
-              <PatientProfileCard patient={patient} />
-            </div>
-
-            <RecentActivity />
-          </div>
-
-          <div className="mt-6">
-            <QuickActions />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  useEffect(() => { Promise.all([getPatientProfile(), getMyMedicalRecords()]).then(([profile, response]) => { setPatient(profile.data); setRecords(response.data); }).catch(() => setError("Unable to load your dashboard. Please login again.")); }, []);
+  if (error) return <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6 text-red-700">{error}</div>;
+  if (!patient) return <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-500">Loading dashboard...</div>;
+  return <div className="flex min-h-screen bg-slate-100"><Sidebar /><div className="min-w-0 flex-1"><TopBar patient={patient} /><main className="mx-auto max-w-7xl p-5 md:p-8">
+    <section><p className="text-sm font-semibold text-indigo-600">YOUR HEALTH OVERVIEW</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Welcome, {patient.fullName}</h1><p className="mt-2 text-slate-500">Your health information, securely organised in one place.</p></section>
+    <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><RoleStatCard title="Upcoming Appointment" value="—" detail="No upcoming appointments" icon={CalendarDays} tone="indigo" /><RoleStatCard title="Current Medicines" value="—" detail="No active prescriptions" icon={Pill} tone="indigo" /><RoleStatCard title="Recent Lab Results" value="—" detail="No lab reports available" icon={Activity} tone="indigo" /><RoleStatCard title="Health Score" value="—" detail="Health score not available" icon={HeartPulse} tone="indigo" /></section>
+    <section className="mt-6 grid gap-6 xl:grid-cols-3"><article className="rounded-2xl bg-white p-6 shadow-sm xl:col-span-2"><div className="flex items-center justify-between"><div><h2 className="text-lg font-bold text-slate-900">Health Timeline</h2><p className="text-sm text-slate-500">Your recorded clinical history</p></div><Link to="/medical-timeline" className="text-sm font-semibold text-indigo-600">View timeline</Link></div>{records.length ? <div className="mt-5 divide-y divide-slate-100">{records.slice(0, 4).map(record => <div key={record.medicalRecordId} className="flex gap-3 py-4 first:pt-0"><span className="mt-1 rounded-full bg-indigo-50 p-2 text-indigo-600"><FileText size={16} /></span><div><p className="font-semibold text-slate-800">{record.diagnosis}</p><p className="text-sm text-slate-500">Recorded by Dr. {record.doctorName} · {date(record.createdAt)}</p></div></div>)}</div> : <Empty text="No medical records available yet." />}</article><div className="space-y-6"><article className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-6"><div className="flex items-center gap-2 text-indigo-700"><Sparkles size={19}/><h2 className="font-bold">AI Health Summary</h2></div><p className="mt-3 text-sm leading-6 text-slate-600">No AI health summary is available yet. It will appear when supported health data is available.</p><Link to="/ai-summary" className="mt-4 inline-block text-sm font-semibold text-indigo-700">Open AI Summary</Link></article><article className="rounded-2xl bg-white p-6 shadow-sm"><h2 className="font-bold text-slate-900">Quick Actions</h2><div className="mt-4 grid gap-3"><Action to="/medical-records" label="View medical records" icon={ClipboardList}/><Action to="/profile" label="Update profile" icon={Plus}/></div></article></div></section>
+    <section className="mt-6 grid gap-6 lg:grid-cols-2"><article className="rounded-2xl bg-white p-6 shadow-sm"><h2 className="text-lg font-bold">Recent Reports</h2>{records.length ? <div className="mt-4 space-y-3">{records.slice(0, 3).map(record => <div key={record.medicalRecordId} className="rounded-xl bg-slate-50 p-3"><p className="font-medium">{record.diagnosis}</p><p className="text-xs text-slate-500">{date(record.createdAt)}</p></div>)}</div> : <Empty text="No recent reports available." />}</article><article className="rounded-2xl bg-white p-6 shadow-sm"><h2 className="text-lg font-bold">Health Metrics</h2><Empty text="No health metrics are available yet." /><div className="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600">Need help with your record? Visit <Link className="font-semibold text-indigo-600" to="/help">Help & support</Link>.</div></article></section>
+  </main></div></div>;
 }
+function Empty({ text }: { text: string }) { return <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">{text}</p>; }
+function Action({ to, label, icon: Icon }: { to: string; label: string; icon: LucideIcon }) { return <Link to={to} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm font-medium text-slate-700 hover:border-indigo-200 hover:text-indigo-700"><Icon size={17}/>{label}</Link>; }
