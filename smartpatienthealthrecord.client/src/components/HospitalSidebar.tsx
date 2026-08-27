@@ -9,7 +9,6 @@ import {
   Bed,
   FlaskConical,
   Pill,
-  Bell,
   Settings,
   CircleHelp,
   LogOut,
@@ -110,11 +109,7 @@ export default function HospitalSidebar() {
           text="Pharmacy"
         />
 
-        <HospitalSidebarItem
-          to="/hospital/notifications"
-          icon={<Bell size={20} />}
-          text="Alerts & Notifications"
-        />
+        
 
         <HospitalSidebarItem
           to="/hospital/settings"

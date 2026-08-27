@@ -8,7 +8,6 @@ import {
   Brain,
   CalendarDays,
   Search,
-  Bell,
   Settings,
   CircleHelp,
   LogOut,
@@ -89,11 +88,7 @@ export default function Sidebar() {
           text="Search Records"
         />
 
-        <SidebarItem
-          to="/notifications"
-          icon={<Bell size={20} />}
-          text="Notifications"
-        />
+        
 
         <SidebarItem
           to="/settings"

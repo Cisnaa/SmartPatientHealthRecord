@@ -1,5 +1,4 @@
 import {
-  Bell,
   CircleHelp,
   FolderOpen,
   House,
@@ -84,11 +83,7 @@ export default function DoctorSidebar() {
           <FolderOpen size={20} />
         )}
 
-        {item(
-          "/doctor/notifications",
-          "Notifications",
-          <Bell size={20} />
-        )}
+        
 
         {item(
           "/doctor/settings",

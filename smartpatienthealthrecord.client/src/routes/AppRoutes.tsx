@@ -9,6 +9,8 @@ import {
 import { getPatientProfile } from "../services/patientService";
 import type { PatientProfile as PatientProfileType } from "../types/auth";
 
+import { getDoctorProfile } from "../services/doctorService";
+import type { DoctorProfile as DoctorProfileData } from "../services/doctorService";
 // Public pages
 import Login from "../pages/Login";
 import Register from "../pages/Register";
@@ -50,7 +52,9 @@ import HospitalLab from "../pages/HospitalLab";
 import HospitalReports from "../pages/HospitalReports";
 import HospitalBeds from "../pages/HospitalBeds";
 import HospitalPharmacy from "../pages/HospitalPharmacy";
-
+import HospitalNotifications from "../pages/HospitalNotifications";
+import HospitalSettings from "../pages/HospitalSettings";
+import HospitalHelp from "../pages/HospitalHelp";
 // ----------------------------------------------------
 // Patient page wrapper
 // Loads the currently logged-in patient's details
@@ -131,7 +135,76 @@ function PatientPageRoute({
   // Pass the actual logged-in patient
   return <Component patient={patient} />;
 }
+interface DoctorPageRouteProps {
+  Component: ComponentType<{ doctor: DoctorProfileData }>;
+}
 
+function DoctorPageRoute({
+  Component,
+}: DoctorPageRouteProps) {
+  const [doctor, setDoctor] =
+  useState<DoctorProfileData | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    getDoctorProfile()
+      .then((response) => {
+        setDoctor(response.data);
+      })
+      .catch((error) => {
+        console.error(
+          "Failed to load doctor profile:",
+          error
+        );
+
+        setError(true);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-100">
+        <p className="text-gray-500">
+          Loading doctor information...
+        </p>
+      </div>
+    );
+  }
+
+  if (error || !doctor) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-100">
+        <div className="rounded-xl bg-white p-8 text-center shadow">
+          <h2 className="text-xl font-bold text-red-600">
+            Unable to load doctor information
+          </h2>
+
+          <p className="mt-2 text-gray-500">
+            Please login again.
+          </p>
+
+          <button
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("user");
+              window.location.href = "/login";
+            }}
+            className="mt-5 rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
+          >
+            Login Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return <Component doctor={doctor} />;
+}
 
 // ----------------------------------------------------
 // Main Routes
@@ -320,20 +393,13 @@ function AppRoutes() {
           {/* Notifications */}
           <Route
             path="/doctor/notifications"
-            element={<DoctorNotifications />}
-          />
+            element={<DoctorNotifications />} />
 
           {/* Settings */}
-          <Route
-            path="/doctor/settings"
-            element={<DoctorSettings />}
-          />
+          <Route path="/doctor/settings" element={ <DoctorPageRoute Component={DoctorSettings} /> } />
 
           {/* Help */}
-          <Route
-            path="/doctor/help"
-            element={<DoctorHelp />}
-          />
+          <Route path="/doctor/help" element={ <DoctorPageRoute Component={DoctorHelp} /> } />
 
         </Route>
 
@@ -348,37 +414,20 @@ function AppRoutes() {
             />
           }
         >
-          <Route
-            path="/hospital-dashboard"
-            element={<HospitalDashboard />}
-          />
-
-          <Route
-            path="/hospital/profile"
-            element={<HospitalProfile />}
-          />
-
-          <Route
-            path="/hospital/departments"
-            element={<HospitalDepartments />}
-          />
-
-          <Route
-            path="/hospital/doctors"
-            element={<HospitalDoctors />}
-          />
-
-          <Route
-            path="/hospital/patients"
-            element={<HospitalPatients />}
-          />
-
+          <Route path="/hospital-dashboard" element={<HospitalDashboard />} />
+          <Route path="/hospital/profile" element={<HospitalProfile />} />
+          <Route path="/hospital/departments" element={<HospitalDepartments />} />
+          <Route path="/hospital/doctors" element={<HospitalDoctors />} />
+          <Route path="/hospital/patients" element={<HospitalPatients />} />
           <Route path="/hospital/appointments" element={<HospitalAppointments />} />
           <Route path="/hospital/medical-records" element={<HospitalMedicalRecords />} />
           <Route path="/hospital/lab" element={<HospitalLab />} />
           <Route path="/hospital/reports" element={<HospitalReports />} />
           <Route path="/hospital/beds" element={<HospitalBeds />} />
           <Route path="/hospital/pharmacy" element={<HospitalPharmacy />} />
+          <Route path="/hospital/notifications" element={<HospitalNotifications />} />
+          <Route path="/hospital/settings" element={<HospitalSettings />} />
+          <Route path="/hospital/help" element={<HospitalHelp />} />
         </Route>
 
 
