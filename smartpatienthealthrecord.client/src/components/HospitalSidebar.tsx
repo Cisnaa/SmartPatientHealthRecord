@@ -75,6 +75,12 @@ export default function HospitalSidebar() {
         />
 
         <HospitalSidebarItem
+          to="/hospital/medical-records"
+          icon={<FileText size={20} />}
+          text="Medical Records"
+        />
+
+        <HospitalSidebarItem
           to="/hospital/appointments"
           icon={<CalendarDays size={20} />}
           text="Appointments"

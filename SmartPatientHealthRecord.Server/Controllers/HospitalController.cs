@@ -166,6 +166,44 @@ namespace SmartPatientHealthRecord.Server.Controllers
             }).ToListAsync());
         }
 
+        [HttpGet("medical-records")]
+        public async Task<ActionResult<IEnumerable<HospitalMedicalRecordDto>>> GetMedicalRecords([FromQuery] string? query)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var hospital = await _context.Hospitals.AsNoTracking()
+                .FirstOrDefaultAsync(item => item.UserId == userId);
+            if (hospital == null) return Forbid();
+
+            IQueryable<Models.MedicalRecord> records = _context.MedicalRecords.AsNoTracking()
+                .Include(record => record.Patient)
+                .Include(record => record.Doctor)
+                .Where(record => record.Doctor.HospitalId == hospital.HospitalId);
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                var term = query.Trim();
+                records = records.Where(record => record.Patient.FullName.Contains(term)
+                    || record.Patient.PatientCode.Contains(term)
+                    || record.Doctor.FullName.Contains(term)
+                    || record.Doctor.DoctorCode.Contains(term)
+                    || record.Diagnosis.Contains(term));
+            }
+
+            return Ok(await records.OrderByDescending(record => record.CreatedAt)
+                .Select(record => new HospitalMedicalRecordDto
+                {
+                    MedicalRecordId = record.MedicalRecordId,
+                    PatientName = record.Patient.FullName,
+                    PatientCode = record.Patient.PatientCode,
+                    DoctorName = record.Doctor.FullName,
+                    DoctorCode = record.Doctor.DoctorCode,
+                    Diagnosis = record.Diagnosis,
+                    Symptoms = record.Symptoms,
+                    Notes = record.Notes,
+                    CreatedAt = record.CreatedAt
+                }).ToListAsync());
+        }
+
         private bool TryGetUserId(out int userId)
         {
             return int.TryParse(
