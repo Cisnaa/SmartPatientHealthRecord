@@ -47,6 +47,9 @@ import HospitalPatients from "../pages/HospitalPatients";
 import HospitalAppointments from "../pages/HospitalAppointments";
 import HospitalMedicalRecords from "../pages/HospitalMedicalRecords";
 import HospitalLab from "../pages/HospitalLab";
+import HospitalReports from "../pages/HospitalReports";
+import HospitalBeds from "../pages/HospitalBeds";
+import HospitalPharmacy from "../pages/HospitalPharmacy";
 
 // ----------------------------------------------------
 // Patient page wrapper
@@ -373,6 +376,9 @@ function AppRoutes() {
           <Route path="/hospital/appointments" element={<HospitalAppointments />} />
           <Route path="/hospital/medical-records" element={<HospitalMedicalRecords />} />
           <Route path="/hospital/lab" element={<HospitalLab />} />
+          <Route path="/hospital/reports" element={<HospitalReports />} />
+          <Route path="/hospital/beds" element={<HospitalBeds />} />
+          <Route path="/hospital/pharmacy" element={<HospitalPharmacy />} />
         </Route>
 
 
