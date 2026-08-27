@@ -22,12 +22,19 @@ namespace SmartPatientHealthRecord.Server.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterRequest request)
         {
-            var result = await _authService.Register(request);
+            try
+            {
+                var result = await _authService.Register(request);
 
-            if (result == null)
-                return BadRequest("Username already exists or role is invalid");
+                if (result == null)
+                    return BadRequest("Username already exists or role is invalid");
 
-            return Ok(result);
+                return Ok(result);
+            }
+            catch (ArgumentException exception) when (exception.ParamName == nameof(RegisterRequest.HospitalCode))
+            {
+                return BadRequest(exception.Message);
+            }
         }
 
         // =========================

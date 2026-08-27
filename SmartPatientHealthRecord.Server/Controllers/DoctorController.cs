@@ -98,25 +98,34 @@ namespace SmartPatientHealthRecord.Server.Controllers
             return Ok(ToProfileDto(doctor));
         }
 
-        [HttpGet("patients")]
-        public async Task<ActionResult<IEnumerable<DoctorPatientDto>>> SearchPatients([FromQuery] string? query)
-        {
-            if (!TryGetUserId(out var userId)) return Unauthorized();
-            if (!await _context.Doctors.AnyAsync(item => item.UserId == userId)) return Forbid();
-            if (string.IsNullOrWhiteSpace(query)) return Ok(Array.Empty<DoctorPatientDto>());
+[HttpGet("patients")]
+public async Task<ActionResult<IEnumerable<DoctorPatientDto>>> SearchPatients(
+    [FromQuery] string? query)
+{
+    if (!TryGetUserId(out var userId))
+        return Unauthorized();
 
-            query = query.Trim();
-            var patientId = int.TryParse(query, out var parsedId) ? parsedId : (int?)null;
-            var patients = await _context.Patients.AsNoTracking()
-                .Where(patient => (patientId.HasValue && patient.PatientId == patientId.Value)
-                    || patient.FullName.Contains(query)
-                    || patient.Phone.Contains(query))
-                .OrderBy(patient => patient.FullName)
-                .Take(25)
-                .Select(patient => ToPatientDto(patient))
-                .ToListAsync();
-            return Ok(patients);
-        }
+    if (!await _context.Doctors.AnyAsync(item => item.UserId == userId))
+        return Forbid();
+
+    if (string.IsNullOrWhiteSpace(query))
+        return Ok(Array.Empty<DoctorPatientDto>());
+
+    query = query.Trim();
+
+    var patients = await _context.Patients
+        .AsNoTracking()
+        .Where(patient =>
+            patient.PatientCode.Contains(query) ||
+            patient.FullName.Contains(query) ||
+            patient.Phone.Contains(query))
+        .OrderBy(patient => patient.FullName)
+        .Take(25)
+        .Select(patient => ToPatientDto(patient))
+        .ToListAsync();
+
+    return Ok(patients);
+}
 
         [HttpGet("patients/{patientId:int}")]
         public async Task<ActionResult<DoctorPatientDto>> GetPatient(int patientId)
@@ -136,7 +145,8 @@ namespace SmartPatientHealthRecord.Server.Controllers
             MedicalRegistrationNumber = doctor.MedicalRegistrationNumber,
             Specialization = doctor.Specialization, Phone = doctor.Phone,
             Email = doctor.User.Email, HospitalId = doctor.HospitalId,
-            HospitalName = doctor.Hospital?.HospitalName
+            HospitalName = doctor.Hospital?.HospitalName,
+            HospitalCode = doctor.Hospital?.HospitalCode
         };
         private static DoctorPatientDto ToPatientDto(Models.Patient patient) => new()
         {

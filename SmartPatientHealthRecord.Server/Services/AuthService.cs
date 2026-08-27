@@ -20,11 +20,40 @@ namespace SmartPatientHealthRecord.Server.Services
 
         public async Task<RegisterResponseDto?> Register(RegisterRequest request)
 {
+    var role = request.Role.Trim().ToLowerInvariant();
+    if (role is not ("patient" or "doctor" or "hospital"))
+        return null;
+
     var existingUser = await _context.Users
         .FirstOrDefaultAsync(x => x.Username == request.Username);
 
     if (existingUser != null)
         return null;
+
+    Hospital? linkedHospital = null;
+
+if (role == "doctor")
+{
+    if (string.IsNullOrWhiteSpace(request.HospitalCode))
+    {
+        throw new ArgumentException(
+            "Hospital Code is required for doctor registration.",
+            nameof(request.HospitalCode));
+    }
+
+    var hospitalCode = request.HospitalCode.Trim();
+
+    linkedHospital = await _context.Hospitals
+        .FirstOrDefaultAsync(
+            hospital => hospital.HospitalCode == hospitalCode);
+
+    if (linkedHospital == null)
+    {
+        throw new ArgumentException(
+            "The supplied Hospital Code was not found.",
+            nameof(request.HospitalCode));
+    }
+}
 
     var user = new User
     {
@@ -40,7 +69,7 @@ namespace SmartPatientHealthRecord.Server.Services
 
     string displayId;
 
-    switch (request.Role.ToLower())
+    switch (role)
     {
         case "patient":
 
@@ -71,7 +100,8 @@ namespace SmartPatientHealthRecord.Server.Services
                 FullName = request.FullName,
                 MedicalRegistrationNumber = request.MedicalRegistrationNumber,
                 Specialization = request.Specialization,
-                Phone = request.Phone
+                Phone = request.Phone,
+                HospitalId = linkedHospital?.HospitalId
             });
             await _context.SaveChangesAsync();
             var doctor = await _context.Doctors.SingleAsync(item => item.UserId == user.Id);

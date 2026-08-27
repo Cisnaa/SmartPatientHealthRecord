@@ -110,6 +110,62 @@ namespace SmartPatientHealthRecord.Server.Controllers
             });
         }
 
+        [HttpGet("doctors")]
+        public async Task<ActionResult<IEnumerable<HospitalDoctorDto>>> GetDoctors([FromQuery] string? query)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var hospital = await _context.Hospitals.AsNoTracking().FirstOrDefaultAsync(item => item.UserId == userId);
+            if (hospital == null) return Forbid();
+
+            IQueryable<Models.Doctor> doctors = _context.Doctors.AsNoTracking().Include(doctor => doctor.User)
+                .Where(doctor => doctor.HospitalId == hospital.HospitalId);
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                var term = query.Trim();
+                doctors = doctors.Where(doctor => doctor.FullName.Contains(term)
+                    || doctor.DoctorCode.Contains(term)
+                    || doctor.Specialization.Contains(term));
+            }
+
+            return Ok(await doctors.OrderBy(doctor => doctor.FullName).Select(doctor => new HospitalDoctorDto
+            {
+                DoctorCode = doctor.DoctorCode,
+                FullName = doctor.FullName,
+                MedicalRegistrationNumber = doctor.MedicalRegistrationNumber,
+                Specialization = doctor.Specialization,
+                Phone = doctor.Phone,
+                Email = doctor.User.Email
+            }).ToListAsync());
+        }
+
+        [HttpGet("patients")]
+        public async Task<ActionResult<IEnumerable<HospitalPatientDto>>> GetPatients([FromQuery] string? query)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var hospital = await _context.Hospitals.AsNoTracking().FirstOrDefaultAsync(item => item.UserId == userId);
+            if (hospital == null) return Forbid();
+
+            var patients = _context.MedicalRecords.AsNoTracking()
+                .Where(record => record.Doctor.HospitalId == hospital.HospitalId)
+                .Select(record => record.Patient)
+                .Distinct();
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                var term = query.Trim();
+                patients = patients.Where(patient => patient.FullName.Contains(term) || patient.PatientCode.Contains(term));
+            }
+
+            return Ok(await patients.OrderBy(patient => patient.FullName).Select(patient => new HospitalPatientDto
+            {
+                PatientCode = patient.PatientCode,
+                FullName = patient.FullName,
+                Gender = patient.Gender,
+                DOB = patient.DOB,
+                BloodGroup = patient.BloodGroup,
+                Phone = patient.Phone
+            }).ToListAsync());
+        }
+
         private bool TryGetUserId(out int userId)
         {
             return int.TryParse(

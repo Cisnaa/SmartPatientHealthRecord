@@ -21,6 +21,7 @@ namespace SmartPatientHealthRecord.Server.DTOs
         // Doctor
         public string MedicalRegistrationNumber { get; set; } = "";
         public string Specialization { get; set; } = "";
+        public string HospitalCode { get; set; } = "";
 
         // Hospital
         public string HospitalName { get; set; } = "";

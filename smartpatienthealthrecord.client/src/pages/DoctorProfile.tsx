@@ -314,6 +314,17 @@ export default function DoctorProfilePage() {
                     className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-gray-600 outline-none"
                   />
 
+                  <label className="mb-2 mt-4 block text-sm font-medium text-gray-700">
+                    Hospital ID
+                  </label>
+
+                  <input
+                    type="text"
+                    value={doctor.hospitalCode || "Not linked"}
+                    readOnly
+                    className="w-full cursor-not-allowed rounded-xl border border-gray-200 bg-gray-100 px-4 py-3 text-gray-600 outline-none"
+                  />
+
                   <p className="mt-2 text-xs text-gray-500">
                     Hospital association is managed separately and cannot
                     be changed from this profile.

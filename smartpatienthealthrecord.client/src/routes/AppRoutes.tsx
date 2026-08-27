@@ -42,6 +42,8 @@ import ProtectedRoute from "./ProtectedRoute";
 import HospitalProfile from "../pages/HospitalProfile";
 import HospitalDashboard from "../pages/HospitalDashboard";
 import HospitalDepartments from "../pages/HospitalDepartments";
+import HospitalDoctors from "../pages/HospitalDoctors";
+import HospitalPatients from "../pages/HospitalPatients";
 
 // ----------------------------------------------------
 // Patient page wrapper
@@ -353,6 +355,16 @@ function AppRoutes() {
           <Route
             path="/hospital/departments"
             element={<HospitalDepartments />}
+          />
+
+          <Route
+            path="/hospital/doctors"
+            element={<HospitalDoctors />}
+          />
+
+          <Route
+            path="/hospital/patients"
+            element={<HospitalPatients />}
           />
         </Route>
 

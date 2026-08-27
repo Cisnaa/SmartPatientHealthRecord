@@ -11,5 +11,6 @@ namespace SmartPatientHealthRecord.Server.DTOs
         public string? Email { get; init; }
         public int? HospitalId { get; init; }
         public string? HospitalName { get; init; }
+        public string? HospitalCode { get; init; }
     }
 }
