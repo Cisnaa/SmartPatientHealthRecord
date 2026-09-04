@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar from "../components/DoctorSidebar";
 import api from "../services/api";
 import {
@@ -42,14 +42,22 @@ interface MedicalRecord {
 }
 
 export default function DoctorMedicalRecords() {
+  // =========================
+  // STATES
+  // =========================
+
   const [patientId, setPatientId] = useState("");
 
-  const [patient, setPatient] = useState<Patient | null>(null);
+  const [patient, setPatient] =
+    useState<Patient | null>(null);
 
-  const [records, setRecords] = useState<MedicalRecord[]>([]);
+  const [records, setRecords] =
+    useState<MedicalRecord[]>([]);
 
   const [loading, setLoading] = useState(false);
-  const [recordsLoading, setRecordsLoading] = useState(false);
+
+  const [recordsLoading, setRecordsLoading] =
+    useState(false);
 
   const [error, setError] = useState("");
 
@@ -62,8 +70,22 @@ export default function DoctorMedicalRecords() {
   const [selectedRecord, setSelectedRecord] =
     useState<MedicalRecord | null>(null);
 
+  // =========================
+  // FILE STATES
+  // =========================
+
   const [selectedFile, setSelectedFile] =
     useState<File | null>(null);
+
+  const [previewUrl, setPreviewUrl] =
+    useState<string | null>(null);
+
+  const [previewType, setPreviewType] =
+    useState<"image" | "pdf" | null>(null);
+
+  // =========================
+  // FORM STATES
+  // =========================
 
   const [recordType, setRecordType] =
     useState("Consultation");
@@ -74,6 +96,18 @@ export default function DoctorMedicalRecords() {
     symptoms: "",
     notes: "",
   });
+
+  // =========================
+  // FILE PREVIEW CLEANUP
+  // =========================
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
 
   // =========================
   // CALCULATE AGE
@@ -136,6 +170,10 @@ export default function DoctorMedicalRecords() {
       if (err.response?.status === 403) {
         setError(
           "You are not authorized to view these records."
+        );
+      } else if (err.response?.status === 401) {
+        setError(
+          "Your session has expired. Please login again."
         );
       } else {
         setError(
@@ -213,7 +251,7 @@ export default function DoctorMedicalRecords() {
 
   const handleChange = (
     e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) => {
     const { name, value } = e.target;
@@ -222,6 +260,130 @@ export default function DoctorMedicalRecords() {
       ...previous,
       [name]: value,
     }));
+  };
+
+  // =========================
+  // FILE CHANGE
+  // =========================
+
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    setError("");
+
+    // Maximum 10 MB
+    const maxSize = 10 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      setError(
+        "File size must be less than or equal to 10 MB."
+      );
+
+      e.target.value = "";
+      return;
+    }
+
+    // Allowed file types
+    const allowedExtensions = [
+      ".pdf",
+      ".jpg",
+      ".jpeg",
+      ".png",
+    ];
+
+    const fileName = file.name.toLowerCase();
+
+    const isAllowed = allowedExtensions.some(
+      (extension) =>
+        fileName.endsWith(extension)
+    );
+
+    if (!isAllowed) {
+      setError(
+        "Only PDF, JPG, JPEG and PNG files are allowed."
+      );
+
+      e.target.value = "";
+      return;
+    }
+
+    // Remove previous preview URL
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    const objectUrl =
+      URL.createObjectURL(file);
+
+    setSelectedFile(file);
+    setPreviewUrl(objectUrl);
+
+    if (file.type === "application/pdf") {
+      setPreviewType("pdf");
+    } else {
+      setPreviewType("image");
+    }
+  };
+
+  // =========================
+  // VIEW SELECTED DOCUMENT
+  // =========================
+
+  const handleViewDocument = () => {
+    if (!selectedFile) {
+      return;
+    }
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    const objectUrl =
+      URL.createObjectURL(selectedFile);
+
+    setPreviewUrl(objectUrl);
+
+    if (
+      selectedFile.type ===
+      "application/pdf"
+    ) {
+      setPreviewType("pdf");
+    } else {
+      setPreviewType("image");
+    }
+  };
+
+  // =========================
+  // REMOVE SELECTED FILE
+  // =========================
+
+  const removeSelectedFile = () => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setPreviewType(null);
+  };
+
+  // =========================
+  // CLOSE DOCUMENT PREVIEW
+  // =========================
+
+  const closeDocumentPreview = () => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    setPreviewUrl(null);
+    setPreviewType(null);
   };
 
   // =========================
@@ -234,7 +396,9 @@ export default function DoctorMedicalRecords() {
     e.preventDefault();
 
     if (!patient) {
-      setError("Please search for a patient first.");
+      setError(
+        "Please search for a patient first."
+      );
       return;
     }
 
@@ -247,12 +411,53 @@ export default function DoctorMedicalRecords() {
       setSaving(true);
       setError("");
 
+      // =====================================
+      // STEP 1: CREATE MEDICAL RECORD
+      // =====================================
+
       await api.post("/MedicalRecords", {
         patientId: patient.patientId,
-        diagnosis: formData.diagnosis.trim(),
-        symptoms: formData.symptoms.trim(),
-        notes: formData.notes.trim(),
+        diagnosis:
+          formData.diagnosis.trim(),
+        symptoms:
+          formData.symptoms.trim(),
+        notes:
+          formData.notes.trim(),
       });
+
+      // =====================================
+      // STEP 2: UPLOAD MEDICAL DOCUMENT
+      // =====================================
+
+      if (selectedFile) {
+        const documentFormData =
+          new FormData();
+
+        documentFormData.append(
+          "PatientId",
+          String(patient.patientId)
+        );
+
+        documentFormData.append(
+          "File",
+          selectedFile
+        );
+
+        await api.post(
+          "/MedicalDocuments",
+          documentFormData,
+          {
+            headers: {
+              "Content-Type":
+                "multipart/form-data",
+            },
+          }
+        );
+      }
+
+      // =====================================
+      // STEP 3: RESET FORM
+      // =====================================
 
       setFormData({
         title: "",
@@ -263,27 +468,50 @@ export default function DoctorMedicalRecords() {
 
       setRecordType("Consultation");
 
-      setSelectedFile(null);
+      removeSelectedFile();
 
       setShowForm(false);
 
-      await loadRecords(patient.patientId);
-    } catch (err: any) {
-      console.error(err);
+      // =====================================
+      // STEP 4: RELOAD RECORDS
+      // =====================================
 
-      if (err.response?.status === 404) {
-        setError("Patient was not found.");
-      } else if (err.response?.status === 401) {
+      await loadRecords(
+        patient.patientId
+      );
+    } catch (err: any) {
+      console.error(
+        "Create medical record error:",
+        err
+      );
+
+      if (err.response?.status === 400) {
+        setError(
+          err.response?.data?.message ||
+            err.response?.data ||
+            "Invalid medical record or document."
+        );
+      } else if (
+        err.response?.status === 404
+      ) {
+        setError(
+          "Patient was not found."
+        );
+      } else if (
+        err.response?.status === 401
+      ) {
         setError(
           "Your session has expired. Please login again."
         );
-      } else if (err.response?.status === 403) {
+      } else if (
+        err.response?.status === 403
+      ) {
         setError(
-          "You are not authorized to create medical records."
+          "You are not authorized to create medical records or upload documents."
         );
       } else {
         setError(
-          "Unable to create medical record."
+          "Unable to save the medical record or upload the document."
         );
       }
     } finally {
@@ -307,10 +535,14 @@ export default function DoctorMedicalRecords() {
 
     setRecordType("Consultation");
 
-    setSelectedFile(null);
+    removeSelectedFile();
 
     setError("");
   };
+
+  // =========================
+  // RETURN UI
+  // =========================
 
   return (
     <div className="flex h-screen bg-slate-50">
@@ -363,119 +595,105 @@ export default function DoctorMedicalRecords() {
 
             </div>
 
-            <div className="mt-6 flex max-w-3xl flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex max-w-2xl gap-3">
 
-              <div className="relative flex-1">
-
-                <Search
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  type="number"
-                  min="1"
-                  placeholder="Patient ID e.g. 1"
-                  value={patientId}
-                  onChange={(e) =>
-                    setPatientId(e.target.value)
+              <input
+                type="number"
+                min="1"
+                placeholder="Patient ID e.g. 1"
+                value={patientId}
+                onChange={(e) =>
+                  setPatientId(e.target.value)
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    searchRecords();
                   }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      searchRecords();
-                    }
-                  }}
-                  className="h-12 w-full rounded-xl border border-slate-300 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-
-              </div>
+                }}
+                className="h-11 flex-1 rounded-xl border border-slate-300 px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              />
 
               <button
                 onClick={searchRecords}
                 disabled={loading}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Search size={18} />
 
                 {loading
                   ? "Searching..."
-                  : "Search Patient"}
+                  : "Search"}
               </button>
 
             </div>
 
-            {/* ERROR */}
-
-            {error && (
-              <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-
-                <AlertCircle
-                  size={19}
-                  className="mt-0.5 shrink-0"
-                />
-
-                <span>{error}</span>
-
-              </div>
-            )}
-
           </div>
 
           {/* =========================
-              PATIENT DETAILS
+              ERROR
+          ========================= */}
+
+          {error && (
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+
+              <AlertCircle
+                size={20}
+                className="mt-0.5 shrink-0"
+              />
+
+              <p className="text-sm font-medium">
+                {error}
+              </p>
+
+            </div>
+          )}
+
+          {/* =========================
+              LOADING
+          ========================= */}
+
+          {loading && (
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+
+              <p className="mt-4 text-sm text-slate-500">
+                Loading patient information...
+              </p>
+
+            </div>
+          )}
+
+          {/* =========================
+              PATIENT + RECORDS
           ========================= */}
 
           {searched &&
             !loading &&
-            !error &&
             patient && (
               <>
+                {/* =========================
+                    PATIENT INFORMATION
+                ========================= */}
 
-                <div className="mb-4 mt-8">
+                <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Patient Details
-                  </h2>
+                  <div className="border-b border-slate-200 bg-slate-50 px-6 py-5">
 
-                  <p className="mt-1 text-sm text-slate-500">
-                    Complete information of the
-                    selected patient.
-                  </p>
+                    <div className="flex items-center gap-3">
 
-                </div>
-
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-                  {/* PATIENT HEADER */}
-
-                  <div className="border-b border-slate-200 p-6">
-
-                    <div className="flex items-center gap-4">
-
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-
-                        <User size={32} />
-
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                        <User size={24} />
                       </div>
 
                       <div>
 
-                        <h3 className="text-2xl font-bold text-slate-900">
-                          {patient.fullName}
-                        </h3>
+                        <h2 className="text-xl font-bold text-slate-900">
+                          Patient Information
+                        </h2>
 
                         <p className="mt-1 text-sm text-slate-500">
-
-                          Patient Code:
-
-                          <span className="ml-1 font-semibold text-blue-600">
-                            {getPatientCode()}
-                          </span>
-
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-400">
-                          Patient ID: {patient.patientId}
+                          {getPatientCode()}
                         </p>
 
                       </div>
@@ -484,9 +702,13 @@ export default function DoctorMedicalRecords() {
 
                   </div>
 
-                  {/* PATIENT INFORMATION */}
+                  <div className="grid gap-4 p-6 md:grid-cols-2 lg:grid-cols-3">
 
-                  <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <InfoItem
+                      icon={<User size={18} />}
+                      label="Full Name"
+                      value={patient.fullName}
+                    />
 
                     <InfoItem
                       icon={<User size={18} />}
@@ -498,18 +720,18 @@ export default function DoctorMedicalRecords() {
                       icon={<Calendar size={18} />}
                       label="Age"
                       value={
-                        patient.dob
-                          ? `${calculateAge(
-                              patient.dob
-                            )} years`
-                          : undefined
+                        calculateAge(
+                          patient.dob
+                        ).toString()
                       }
                     />
 
                     <InfoItem
                       icon={<Droplets size={18} />}
                       label="Blood Group"
-                      value={patient.bloodGroup}
+                      value={
+                        patient.bloodGroup
+                      }
                     />
 
                     <InfoItem
@@ -521,7 +743,9 @@ export default function DoctorMedicalRecords() {
                     <InfoItem
                       icon={<Briefcase size={18} />}
                       label="Occupation"
-                      value={patient.occupation}
+                      value={
+                        patient.occupation
+                      }
                     />
 
                     <InfoItem
@@ -541,7 +765,8 @@ export default function DoctorMedicalRecords() {
                     </p>
 
                     <p className="mt-1 text-sm font-medium text-slate-800">
-                      {patient.emergencyContact || "-"}
+                      {patient.emergencyContact ||
+                        "-"}
                     </p>
 
                   </div>
@@ -618,7 +843,7 @@ export default function DoctorMedicalRecords() {
 
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <div className="grid gap-5 md:grid-cols-2">
 
                       {/* RECORD TYPE */}
 
@@ -631,25 +856,32 @@ export default function DoctorMedicalRecords() {
                         <select
                           value={recordType}
                           onChange={(e) =>
-                            setRecordType(e.target.value)
+                            setRecordType(
+                              e.target.value
+                            )
                           }
                           className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                         >
-                          <option>
+                          <option value="Consultation">
                             Consultation
                           </option>
-                          <option>
+
+                          <option value="Lab Report">
                             Lab Report
                           </option>
-                          <option>
+
+                          <option value="Prescription">
                             Prescription
                           </option>
-                          <option>
-                            Diagnosis
+
+                          <option value="Discharge Summary">
+                            Discharge Summary
                           </option>
-                          <option>
-                            Other
+
+                          <option value="Medical Report">
+                            Medical Report
                           </option>
+
                         </select>
 
                       </div>
@@ -685,7 +917,9 @@ export default function DoctorMedicalRecords() {
 
                         <input
                           name="diagnosis"
-                          value={formData.diagnosis}
+                          value={
+                            formData.diagnosis
+                          }
                           onChange={handleChange}
                           placeholder="Enter diagnosis"
                           className="h-11 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
@@ -704,7 +938,9 @@ export default function DoctorMedicalRecords() {
 
                         <textarea
                           name="symptoms"
-                          value={formData.symptoms}
+                          value={
+                            formData.symptoms
+                          }
                           onChange={handleChange}
                           placeholder="Enter patient symptoms"
                           rows={4}
@@ -723,7 +959,9 @@ export default function DoctorMedicalRecords() {
 
                         <textarea
                           name="notes"
-                          value={formData.notes}
+                          value={
+                            formData.notes
+                          }
                           onChange={handleChange}
                           placeholder="Enter consultation notes"
                           rows={4}
@@ -732,7 +970,9 @@ export default function DoctorMedicalRecords() {
 
                       </div>
 
-                      {/* DOCUMENT */}
+                      {/* =========================
+                          MEDICAL DOCUMENT
+                      ========================= */}
 
                       <div className="md:col-span-2">
 
@@ -757,6 +997,10 @@ export default function DoctorMedicalRecords() {
                             PDF, JPG, JPEG or PNG
                           </p>
 
+                          <p className="mt-1 text-xs text-slate-400">
+                            Maximum file size: 10 MB
+                          </p>
+
                           <span className="mt-4 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-blue-600 shadow-sm ring-1 ring-slate-200">
                             Choose File
                           </span>
@@ -765,15 +1009,14 @@ export default function DoctorMedicalRecords() {
                             type="file"
                             hidden
                             accept=".pdf,.jpg,.jpeg,.png"
-                            onChange={(e) => {
-                              setSelectedFile(
-                                e.target.files?.[0] ||
-                                  null
-                              );
-                            }}
+                            onChange={
+                              handleFileChange
+                            }
                           />
 
                         </label>
+
+                        {/* SELECTED FILE */}
 
                         {selectedFile && (
                           <div className="mt-3 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3">
@@ -800,37 +1043,50 @@ export default function DoctorMedicalRecords() {
 
                             </div>
 
+                            {/* VIEW */}
+
                             <button
                               type="button"
-                              onClick={() =>
-                                setSelectedFile(null)
+                              onClick={
+                                handleViewDocument
+                              }
+                              className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                            >
+                              <Eye size={15} />
+                              View
+                            </button>
+
+                            {/* REMOVE */}
+
+                            <button
+                              type="button"
+                              onClick={
+                                removeSelectedFile
                               }
                               className="rounded-lg p-2 text-slate-400 hover:bg-white hover:text-red-600"
+                              title="Remove file"
                             >
-                              <X size={17} />
+                              <X size={18} />
                             </button>
 
                           </div>
                         )}
 
-                        <p className="mt-2 text-xs text-slate-500">
-                          Document storage and OCR
-                          processing will be connected
-                          in the next step.
-                        </p>
-
                       </div>
 
                     </div>
 
-                    {/* ACTIONS */}
+                    {/* =========================
+                        FORM ACTIONS
+                    ========================= */}
 
                     <div className="mt-7 flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
 
                       <button
                         type="button"
                         onClick={closeForm}
-                        className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50"
+                        disabled={saving}
+                        className="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -838,12 +1094,12 @@ export default function DoctorMedicalRecords() {
                       <button
                         type="submit"
                         disabled={saving}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <FileText size={18} />
-
                         {saving
-                          ? "Saving..."
+                          ? selectedFile
+                            ? "Saving & Uploading..."
+                            : "Saving..."
                           : "Save Medical Record"}
                       </button>
 
@@ -853,133 +1109,179 @@ export default function DoctorMedicalRecords() {
                 )}
 
                 {/* =========================
-                    RECORD LIST
+                    RECORDS LIST
                 ========================= */}
 
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                  {recordsLoading ? (
-                    <div className="flex min-h-64 items-center justify-center text-sm text-slate-500">
-                      Loading medical records...
-                    </div>
-                  ) : records.length === 0 ? (
-                    <div className="flex min-h-72 flex-col items-center justify-center px-6 py-12 text-center">
+                  <div className="border-b border-slate-200 px-6 py-5">
 
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                        <FileText size={30} />
+                    <div className="flex items-center justify-between">
+
+                      <div>
+
+                        <h3 className="font-bold text-slate-900">
+                          Medical History
+                        </h3>
+
+                        <p className="mt-1 text-sm text-slate-500">
+                          Previous medical records
+                        </p>
+
                       </div>
 
-                      <h3 className="mt-4 text-lg font-bold text-slate-900">
+                      <div className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+                        {records.length}{" "}
+                        {records.length === 1
+                          ? "Record"
+                          : "Records"}
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  {recordsLoading ? (
+                    <div className="p-10 text-center">
+
+                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+
+                      <p className="mt-3 text-sm text-slate-500">
+                        Loading records...
+                      </p>
+
+                    </div>
+                  ) : records.length === 0 ? (
+                    <div className="p-10 text-center">
+
+                      <div className="text-5xl">
+                        📁
+                      </div>
+
+                      <h3 className="mt-4 text-xl font-bold text-slate-900">
                         No medical records available
                       </h3>
 
-                      <p className="mt-2 max-w-md text-sm text-slate-500">
+                      <p className="mt-2 text-sm text-slate-500">
                         This patient does not have any
                         medical records yet.
                       </p>
-
-                      <button
-                        onClick={() =>
-                          setShowForm(true)
-                        }
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
-                      >
-                        <Plus size={18} />
-                        Add First Record
-                      </button>
 
                     </div>
                   ) : (
                     <div className="overflow-x-auto">
 
-                      <table className="min-w-full">
+                      <table className="w-full">
 
-                        <thead className="bg-slate-50">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-left">
 
-                          <tr className="border-b border-slate-200">
-
-                            <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
                               Date
                             </th>
 
-                            <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
                               Diagnosis
                             </th>
 
-                            <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
                               Symptoms
                             </th>
 
-                            <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
                               Doctor
                             </th>
 
-                            <th className="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
                               Action
                             </th>
 
                           </tr>
-
                         </thead>
 
-                        <tbody>
+                        <tbody className="divide-y divide-slate-100">
 
-                          {records.map((record) => (
+                          {records.map(
+                            (record) => (
+                              <tr
+                                key={
+                                  record.medicalRecordId
+                                }
+                                className="transition hover:bg-slate-50"
+                              >
 
-                            <tr
-                              key={
-                                record.medicalRecordId
-                              }
-                              className="border-b border-slate-100 hover:bg-slate-50"
-                            >
+                                <td className="px-6 py-4">
 
-                              <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
-                                {new Date(
-                                  record.createdAt
-                                ).toLocaleDateString()}
-                              </td>
+                                  <p className="text-sm font-medium text-slate-800">
+                                    {new Date(
+                                      record.createdAt
+                                    ).toLocaleDateString()}
+                                  </p>
 
-                              <td className="px-5 py-4">
+                                  <p className="mt-1 text-xs text-slate-400">
+                                    {new Date(
+                                      record.createdAt
+                                    ).toLocaleTimeString(
+                                      [],
+                                      {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+                                      }
+                                    )}
+                                  </p>
 
-                                <p className="font-semibold text-slate-800">
-                                  {record.diagnosis}
-                                </p>
+                                </td>
 
-                              </td>
+                                <td className="px-6 py-4">
 
-                              <td className="max-w-xs px-5 py-4 text-sm text-slate-600">
+                                  <p className="max-w-xs text-sm font-semibold text-slate-800">
+                                    {
+                                      record.diagnosis
+                                    }
+                                  </p>
 
-                                <p className="line-clamp-2">
-                                  {record.symptoms ||
-                                    "-"}
-                                </p>
+                                </td>
 
-                              </td>
+                                <td className="px-6 py-4">
 
-                              <td className="px-5 py-4 text-sm text-slate-600">
-                                {record.doctorName ||
-                                  "-"}
-                              </td>
+                                  <p className="max-w-xs truncate text-sm text-slate-600">
+                                    {record.symptoms ||
+                                      "-"}
+                                  </p>
 
-                              <td className="px-5 py-4">
+                                </td>
 
-                                <button
-                                  onClick={() =>
-                                    setSelectedRecord(
-                                      record
-                                    )
-                                  }
-                                  className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                                >
-                                  <Eye size={15} />
-                                  View
-                                </button>
+                                <td className="px-6 py-4">
 
-                              </td>
+                                  <p className="text-sm text-slate-700">
+                                    {
+                                      record.doctorName
+                                    }
+                                  </p>
 
-                            </tr>
+                                </td>
 
-                          ))}
+                                <td className="px-6 py-4 text-right">
+
+                                  <button
+                                    onClick={() =>
+                                      setSelectedRecord(
+                                        record
+                                      )
+                                    }
+                                    className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                                  >
+                                    <Eye
+                                      size={15}
+                                    />
+                                    View
+                                  </button>
+
+                                </td>
+
+                              </tr>
+                            )
+                          )}
 
                         </tbody>
 
@@ -992,6 +1294,97 @@ export default function DoctorMedicalRecords() {
 
               </>
             )}
+
+          {/* =========================
+              VIEW DOCUMENT PREVIEW
+          ========================= */}
+
+          {previewUrl && (
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 p-4">
+
+              <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+
+                {/* HEADER */}
+
+                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+
+                  <div className="flex min-w-0 items-center gap-3">
+
+                    <FileText
+                      size={20}
+                      className="shrink-0 text-blue-600"
+                    />
+
+                    <div className="min-w-0">
+
+                      <h2 className="truncate text-lg font-bold text-slate-900">
+                        Document Preview
+                      </h2>
+
+                      {selectedFile && (
+                        <p className="truncate text-xs text-slate-500">
+                          {selectedFile.name}
+                        </p>
+                      )}
+
+                    </div>
+
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={
+                      closeDocumentPreview
+                    }
+                    className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X size={20} />
+                  </button>
+
+                </div>
+
+                {/* PREVIEW */}
+
+                <div className="flex min-h-[60vh] flex-1 items-center justify-center overflow-auto bg-slate-100 p-4">
+
+                  {previewType === "image" && (
+                    <img
+                      src={previewUrl}
+                      alt="Medical document preview"
+                      className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-lg"
+                    />
+                  )}
+
+                  {previewType === "pdf" && (
+                    <iframe
+                      src={previewUrl}
+                      title="Medical document PDF preview"
+                      className="h-[75vh] w-full rounded-lg border border-slate-300 bg-white"
+                    />
+                  )}
+
+                </div>
+
+                {/* FOOTER */}
+
+                <div className="flex justify-end border-t border-slate-200 p-4">
+
+                  <button
+                    type="button"
+                    onClick={
+                      closeDocumentPreview
+                    }
+                    className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                  >
+                    Close Preview
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+          )}
 
           {/* =========================
               VIEW RECORD MODAL
@@ -1033,7 +1426,9 @@ export default function DoctorMedicalRecords() {
 
                   <DetailBlock
                     label="Diagnosis"
-                    value={selectedRecord.diagnosis}
+                    value={
+                      selectedRecord.diagnosis
+                    }
                   />
 
                   <DetailBlock
@@ -1047,7 +1442,8 @@ export default function DoctorMedicalRecords() {
                   <DetailBlock
                     label="Clinical Notes"
                     value={
-                      selectedRecord.notes || "-"
+                      selectedRecord.notes ||
+                      "-"
                     }
                   />
 
@@ -1058,6 +1454,38 @@ export default function DoctorMedicalRecords() {
                       "-"
                     }
                   />
+
+                  {/* DOCUMENT STATUS */}
+
+                  <div>
+
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Medical Document
+                    </p>
+
+                    <div className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+
+                      <FileText
+                        size={20}
+                        className="text-blue-600"
+                      />
+
+                      <div>
+
+                        <p className="text-sm font-semibold text-slate-800">
+                          Document uploaded
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-500">
+                          The document is stored in the
+                          patient's medical documents.
+                        </p>
+
+                      </div>
+
+                    </div>
+
+                  </div>
 
                 </div>
 

@@ -144,6 +144,55 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.ToTable("HospitalStaffs");
                 });
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalDocument", b =>
+                {
+                    b.Property<int>("MedicalDocumentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MedicalDocumentId"));
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("FileType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("OCRText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProcessingStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UploadedByDoctorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MedicalDocumentId");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("UploadedByDoctorId");
+
+                    b.ToTable("MedicalDocuments");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalRecord", b =>
                 {
                     b.Property<int>("MedicalRecordId")
@@ -324,6 +373,25 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalDocument", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Patient", "Patient")
+                        .WithMany("MedicalDocuments")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Doctor", "UploadedByDoctor")
+                        .WithMany("UploadedMedicalDocuments")
+                        .HasForeignKey("UploadedByDoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("UploadedByDoctor");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalRecord", b =>
                 {
                     b.HasOne("SmartPatientHealthRecord.Server.Models.Doctor", "Doctor")
@@ -357,6 +425,8 @@ namespace SmartPatientHealthRecord.Server.Migrations
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Doctor", b =>
                 {
                     b.Navigation("MedicalRecords");
+
+                    b.Navigation("UploadedMedicalDocuments");
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Hospital", b =>
@@ -368,6 +438,8 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Patient", b =>
                 {
+                    b.Navigation("MedicalDocuments");
+
                     b.Navigation("MedicalRecords");
                 });
 

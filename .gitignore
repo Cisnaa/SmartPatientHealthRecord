@@ -2,3 +2,6 @@
 bin/
 obj/
 node_modules/
+
+# Local uploaded medical documents
+SmartPatientHealthRecord.Server/App_Data/MedicalDocuments/

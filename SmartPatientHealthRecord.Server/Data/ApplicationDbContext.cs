@@ -24,6 +24,8 @@ namespace SmartPatientHealthRecord.Server.Data
 
         public DbSet<MedicalRecord> MedicalRecords { get; set; }
 
+        public DbSet<MedicalDocument> MedicalDocuments { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     base.OnModelCreating(modelBuilder);
@@ -86,6 +88,20 @@ namespace SmartPatientHealthRecord.Server.Data
         .HasOne(record => record.Doctor)
         .WithMany(doctor => doctor.MedicalRecords)
         .HasForeignKey(record => record.DoctorId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Medical Document -> Patient (Many Documents -> One Patient)
+    modelBuilder.Entity<MedicalDocument>()
+        .HasOne(document => document.Patient)
+        .WithMany(patient => patient.MedicalDocuments)
+        .HasForeignKey(document => document.PatientId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Medical Document -> Doctor (Many Documents -> One Doctor)
+    modelBuilder.Entity<MedicalDocument>()
+        .HasOne(document => document.UploadedByDoctor)
+        .WithMany(doctor => doctor.UploadedMedicalDocuments)
+        .HasForeignKey(document => document.UploadedByDoctorId)
         .OnDelete(DeleteBehavior.Restrict);
 }
     }
