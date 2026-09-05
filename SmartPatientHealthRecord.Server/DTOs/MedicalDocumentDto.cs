@@ -1,13 +1,23 @@
-namespace SmartPatientHealthRecord.Server.DTOs
+namespace SmartPatientHealthRecord.Server.DTOs;
+
+public class MedicalDocumentDto
 {
-    public class MedicalDocumentDto
-    {
-        public int MedicalDocumentId { get; init; }
-        public int PatientId { get; init; }
-        public int UploadedByDoctorId { get; init; }
-        public string FileName { get; init; } = string.Empty;
-        public string FileType { get; init; } = string.Empty;
-        public DateTime UploadedAt { get; init; }
-        public string ProcessingStatus { get; init; } = string.Empty;
-    }
+    public int MedicalDocumentId { get; set; }
+
+    public int PatientId { get; set; }
+
+    public int UploadedByDoctorId { get; set; }
+
+    public string FileName { get; set; } = string.Empty;
+
+    public string FileType { get; set; } = string.Empty;
+
+    public string FilePath { get; set; } = string.Empty;
+
+    public DateTime UploadedAt { get; set; }
+
+    public string ProcessingStatus { get; set; } =
+        string.Empty;
+
+    public string? OCRText { get; set; }
 }
