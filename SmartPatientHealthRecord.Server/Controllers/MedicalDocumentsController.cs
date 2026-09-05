@@ -25,29 +25,111 @@ public class MedicalDocumentsController : ControllerBase
     }
 
     // =========================================================
+    // GET: api/MedicalDocuments/my
+    // Patient gets ONLY their own medical documents
+    // =========================================================
+
+    [HttpGet("my")]
+    [Authorize(Roles = "Patient")]
+    public async Task<ActionResult<IEnumerable<MedicalDocumentDto>>> GetMyDocuments()
+    {
+        var userIdClaim =
+            User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            return Unauthorized(
+                "Invalid user information.");
+        }
+
+        var patient = await _context.Patients
+            .FirstOrDefaultAsync(
+                p => p.UserId == userId);
+
+        if (patient == null)
+        {
+            return NotFound(
+                "Patient profile not found.");
+        }
+
+        var documents = await _context.MedicalDocuments
+            .Where(d => d.PatientId == patient.PatientId)
+            .OrderByDescending(d => d.UploadedAt)
+            .Select(d => new MedicalDocumentDto
+            {
+                MedicalDocumentId =
+                    d.MedicalDocumentId,
+
+                PatientId =
+                    d.PatientId,
+
+                UploadedByDoctorId =
+                    d.UploadedByDoctorId,
+
+                FileName =
+                    d.FileName,
+
+                FileType =
+                    d.FileType,
+
+                FilePath =
+                    d.FilePath,
+
+                UploadedAt =
+                    d.UploadedAt,
+
+                ProcessingStatus =
+                    d.ProcessingStatus,
+
+                OCRText =
+                    d.OCRText
+            })
+            .ToListAsync();
+
+        return Ok(documents);
+    }
+
+    // =========================================================
     // GET: api/MedicalDocuments/patient/{patientId}
-    // Get all documents belonging to a patient
+    // Doctor gets documents for a patient
     // =========================================================
 
     [HttpGet("patient/{patientId:int}")]
     [Authorize(Roles = "Doctor")]
-    public async Task<ActionResult<IEnumerable<MedicalDocumentDto>>> GetPatientDocuments(
-        int patientId)
+    public async Task<ActionResult<IEnumerable<MedicalDocumentDto>>>
+        GetPatientDocuments(int patientId)
     {
         var documents = await _context.MedicalDocuments
             .Where(d => d.PatientId == patientId)
             .OrderByDescending(d => d.UploadedAt)
             .Select(d => new MedicalDocumentDto
             {
-                MedicalDocumentId = d.MedicalDocumentId,
-                PatientId = d.PatientId,
-                UploadedByDoctorId = d.UploadedByDoctorId,
-                FileName = d.FileName,
-                FileType = d.FileType,
-                FilePath = d.FilePath,
-                UploadedAt = d.UploadedAt,
-                ProcessingStatus = d.ProcessingStatus,
-                OCRText = d.OCRText
+                MedicalDocumentId =
+                    d.MedicalDocumentId,
+
+                PatientId =
+                    d.PatientId,
+
+                UploadedByDoctorId =
+                    d.UploadedByDoctorId,
+
+                FileName =
+                    d.FileName,
+
+                FileType =
+                    d.FileType,
+
+                FilePath =
+                    d.FilePath,
+
+                UploadedAt =
+                    d.UploadedAt,
+
+                ProcessingStatus =
+                    d.ProcessingStatus,
+
+                OCRText =
+                    d.OCRText
             })
             .ToListAsync();
 
@@ -56,33 +138,52 @@ public class MedicalDocumentsController : ControllerBase
 
     // =========================================================
     // GET: api/MedicalDocuments/{id}
-    // Get document metadata
+    // Doctor gets document metadata
     // =========================================================
 
     [HttpGet("{id:int}")]
     [Authorize(Roles = "Doctor")]
-    public async Task<ActionResult<MedicalDocumentDto>> GetDocument(
-        int id)
+    public async Task<ActionResult<MedicalDocumentDto>>
+        GetDocument(int id)
     {
         var document = await _context.MedicalDocuments
-            .Where(d => d.MedicalDocumentId == id)
+            .Where(d =>
+                d.MedicalDocumentId == id)
             .Select(d => new MedicalDocumentDto
             {
-                MedicalDocumentId = d.MedicalDocumentId,
-                PatientId = d.PatientId,
-                UploadedByDoctorId = d.UploadedByDoctorId,
-                FileName = d.FileName,
-                FileType = d.FileType,
-                FilePath = d.FilePath,
-                UploadedAt = d.UploadedAt,
-                ProcessingStatus = d.ProcessingStatus,
-                OCRText = d.OCRText
+                MedicalDocumentId =
+                    d.MedicalDocumentId,
+
+                PatientId =
+                    d.PatientId,
+
+                UploadedByDoctorId =
+                    d.UploadedByDoctorId,
+
+                FileName =
+                    d.FileName,
+
+                FileType =
+                    d.FileType,
+
+                FilePath =
+                    d.FilePath,
+
+                UploadedAt =
+                    d.UploadedAt,
+
+                ProcessingStatus =
+                    d.ProcessingStatus,
+
+                OCRText =
+                    d.OCRText
             })
             .FirstOrDefaultAsync();
 
         if (document == null)
         {
-            return NotFound("Medical document not found.");
+            return NotFound(
+                "Medical document not found.");
         }
 
         return Ok(document);
@@ -90,69 +191,137 @@ public class MedicalDocumentsController : ControllerBase
 
     // =========================================================
     // GET: api/MedicalDocuments/{id}/file
-    // Return the actual saved file
+    //
+    // Doctor:
+    //   Can view the requested patient's document.
+    //
+    // Patient:
+    //   Can ONLY view their own document.
     // =========================================================
 
     [HttpGet("{id:int}/file")]
-    [Authorize(Roles = "Doctor")]
-    public async Task<IActionResult> GetDocumentFile(int id)
+    [Authorize(Roles = "Doctor,Patient")]
+    public async Task<IActionResult>
+        GetDocumentFile(int id)
     {
-        var document = await _context.MedicalDocuments
-            .FirstOrDefaultAsync(d =>
-                d.MedicalDocumentId == id);
+        var document =
+            await _context.MedicalDocuments
+                .FirstOrDefaultAsync(
+                    d => d.MedicalDocumentId == id);
 
         if (document == null)
         {
-            return NotFound("Medical document not found.");
+            return NotFound(
+                "Medical document not found.");
         }
 
-        if (string.IsNullOrWhiteSpace(document.FilePath))
+        // =====================================================
+        // PATIENT OWNERSHIP CHECK
+        // =====================================================
+
+        if (User.IsInRole("Patient"))
         {
-            return NotFound("Document file path is empty.");
+            var userIdClaim =
+                User.FindFirstValue(
+                    ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(
+                    userIdClaim,
+                    out var userId))
+            {
+                return Unauthorized(
+                    "Invalid user information.");
+            }
+
+            var patient =
+                await _context.Patients
+                    .FirstOrDefaultAsync(
+                        p => p.UserId == userId);
+
+            if (patient == null)
+            {
+                return Unauthorized(
+                    "Patient profile not found.");
+            }
+
+            // VERY IMPORTANT:
+            // Patient can only access their own document.
+            if (document.PatientId !=
+                patient.PatientId)
+            {
+                return Forbid();
+            }
         }
 
-        // Get the application root directory
+        // =====================================================
+        // VALIDATE FILE PATH
+        // =====================================================
+
+        if (string.IsNullOrWhiteSpace(
+                document.FilePath))
+        {
+            return NotFound(
+                "Document file path is empty.");
+        }
+
         var contentRoot =
             _environment.ContentRootPath;
 
-        // Normalize the stored path
-        var relativePath = document.FilePath
-            .Replace(
-                "/",
-                Path.DirectorySeparatorChar.ToString())
-            .Replace(
-                "\\",
-                Path.DirectorySeparatorChar.ToString());
+        var relativePath =
+            document.FilePath
+                .Replace(
+                    "/",
+                    Path.DirectorySeparatorChar
+                        .ToString())
+                .Replace(
+                    "\\",
+                    Path.DirectorySeparatorChar
+                        .ToString());
 
-        // Prevent an absolute path from escaping
-        // the application storage directory.
-        relativePath = relativePath.TrimStart(
-            Path.DirectorySeparatorChar);
+        relativePath =
+            relativePath.TrimStart(
+                Path.DirectorySeparatorChar);
 
-        var fullPath = Path.GetFullPath(
-            Path.Combine(
-                contentRoot,
-                relativePath));
+        var fullPath =
+            Path.GetFullPath(
+                Path.Combine(
+                    contentRoot,
+                    relativePath));
 
-        var storageRoot = Path.GetFullPath(
-            Path.Combine(
-                contentRoot,
-                "App_Data",
-                "MedicalDocuments"));
+        var storageRoot =
+            Path.GetFullPath(
+                Path.Combine(
+                    contentRoot,
+                    "App_Data",
+                    "MedicalDocuments"));
+
+        // =====================================================
+        // PREVENT PATH TRAVERSAL
+        // =====================================================
 
         if (!fullPath.StartsWith(
                 storageRoot,
-                StringComparison.OrdinalIgnoreCase))
+                StringComparison
+                    .OrdinalIgnoreCase))
         {
             return BadRequest(
                 "Invalid document path.");
         }
 
-        if (!System.IO.File.Exists(fullPath))
+        // =====================================================
+        // CHECK PHYSICAL FILE
+        // =====================================================
+
+        if (!System.IO.File.Exists(
+                fullPath))
         {
             return NotFound(
                 "The document file could not be found on the server.");
         }
+
+        // =====================================================
+        // READ FILE
+        // =====================================================
 
         var fileBytes =
             await System.IO.File.ReadAllBytesAsync(
@@ -173,14 +342,16 @@ public class MedicalDocumentsController : ControllerBase
 
     // =========================================================
     // POST: api/MedicalDocuments
-    // Upload a new medical document
+    // Doctor uploads medical document
     // =========================================================
 
     [HttpPost]
     [Authorize(Roles = "Doctor")]
     [RequestSizeLimit(10 * 1024 * 1024)]
-    public async Task<ActionResult<MedicalDocumentDto>> Upload(
-        [FromForm] UploadMedicalDocumentDto request)
+    public async Task<ActionResult<MedicalDocumentDto>>
+        Upload(
+            [FromForm]
+            UploadMedicalDocumentDto request)
     {
         if (request.File == null ||
             request.File.Length == 0)
@@ -198,7 +369,8 @@ public class MedicalDocumentsController : ControllerBase
 
         var patientExists =
             await _context.Patients.AnyAsync(
-                p => p.PatientId == request.PatientId);
+                p => p.PatientId ==
+                    request.PatientId);
 
         if (!patientExists)
         {
@@ -206,9 +378,9 @@ public class MedicalDocumentsController : ControllerBase
                 "Patient not found.");
         }
 
-        // -----------------------------------------------------
-        // Get logged-in doctor
-        // -----------------------------------------------------
+        // =====================================================
+        // GET LOGGED-IN DOCTOR
+        // =====================================================
 
         var userIdClaim =
             User.FindFirstValue(
@@ -233,17 +405,23 @@ public class MedicalDocumentsController : ControllerBase
                 "Doctor profile not found.");
         }
 
-        // -----------------------------------------------------
-        // Allowed extensions
-        // -----------------------------------------------------
+        // =====================================================
+        // EXTENSION VALIDATION
+        // =====================================================
 
         var extension =
             Path.GetExtension(
                 request.File.FileName)
-            .ToLowerInvariant();
+                .ToLowerInvariant();
 
         var allowedExtensions =
-            new[] { ".pdf", ".jpg", ".jpeg", ".png" };
+            new[]
+            {
+                ".pdf",
+                ".jpg",
+                ".jpeg",
+                ".png"
+            };
 
         if (!allowedExtensions.Contains(
                 extension))
@@ -252,9 +430,9 @@ public class MedicalDocumentsController : ControllerBase
                 "Only PDF, JPG, JPEG and PNG files are allowed.");
         }
 
-        // -----------------------------------------------------
-        // Allowed MIME types
-        // -----------------------------------------------------
+        // =====================================================
+        // MIME TYPE VALIDATION
+        // =====================================================
 
         var allowedContentTypes =
             new[]
@@ -272,9 +450,9 @@ public class MedicalDocumentsController : ControllerBase
                 "Invalid file type.");
         }
 
-        // -----------------------------------------------------
-        // Create patient storage folder
-        // -----------------------------------------------------
+        // =====================================================
+        // STORAGE FOLDER
+        // =====================================================
 
         var folderPath =
             Path.Combine(
@@ -283,11 +461,12 @@ public class MedicalDocumentsController : ControllerBase
                 "MedicalDocuments",
                 $"patient-{request.PatientId}");
 
-        Directory.CreateDirectory(folderPath);
+        Directory.CreateDirectory(
+            folderPath);
 
-        // -----------------------------------------------------
-        // Generate safe unique file name
-        // -----------------------------------------------------
+        // =====================================================
+        // UNIQUE FILE NAME
+        // =====================================================
 
         var storedFileName =
             $"{Guid.NewGuid():N}{extension}";
@@ -297,9 +476,9 @@ public class MedicalDocumentsController : ControllerBase
                 folderPath,
                 storedFileName);
 
-        // -----------------------------------------------------
-        // Save physical file
-        // -----------------------------------------------------
+        // =====================================================
+        // SAVE FILE
+        // =====================================================
 
         await using (
             var stream =
@@ -311,9 +490,9 @@ public class MedicalDocumentsController : ControllerBase
                 stream);
         }
 
-        // -----------------------------------------------------
-        // Relative path stored in DB
-        // -----------------------------------------------------
+        // =====================================================
+        // RELATIVE PATH
+        // =====================================================
 
         var relativeFilePath =
             Path.Combine(
@@ -322,9 +501,9 @@ public class MedicalDocumentsController : ControllerBase
                 $"patient-{request.PatientId}",
                 storedFileName);
 
-        // -----------------------------------------------------
-        // Create DB record
-        // -----------------------------------------------------
+        // =====================================================
+        // DATABASE RECORD
+        // =====================================================
 
         var document =
             new MedicalDocument
@@ -358,9 +537,9 @@ public class MedicalDocumentsController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        // -----------------------------------------------------
-        // Return DTO
-        // -----------------------------------------------------
+        // =====================================================
+        // RESULT
+        // =====================================================
 
         var result =
             new MedicalDocumentDto
