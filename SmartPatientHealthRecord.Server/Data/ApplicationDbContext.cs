@@ -25,10 +25,12 @@ namespace SmartPatientHealthRecord.Server.Data
         public DbSet<MedicalRecord> MedicalRecords { get; set; }
 
         public DbSet<MedicalDocument> MedicalDocuments { get; set; }
+        public DbSet<MedicalTestResult> MedicalTestResults { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
     base.OnModelCreating(modelBuilder);
+    
 
     modelBuilder.Entity<User>()
         .HasIndex(u => u.Username)
@@ -96,7 +98,20 @@ namespace SmartPatientHealthRecord.Server.Data
         .WithMany(patient => patient.MedicalDocuments)
         .HasForeignKey(document => document.PatientId)
         .OnDelete(DeleteBehavior.Restrict);
+    // Medical Document -> Medical Record (Many Documents -> One Medical Record)
+modelBuilder.Entity<MedicalDocument>()
+    .HasOne(document => document.MedicalRecord)
+    .WithMany()
+    .HasForeignKey(document => document.MedicalRecordId)
+    .OnDelete(DeleteBehavior.Restrict);
+    modelBuilder.Entity<MedicalTestResult>()
+    .ToTable("MedicalTestResult");
 
+modelBuilder.Entity<MedicalTestResult>()
+    .HasOne(result => result.MedicalDocument)
+    .WithMany(document => document.MedicalTestResults)
+    .HasForeignKey(result => result.MedicalDocumentId)
+    .OnDelete(DeleteBehavior.Cascade);
     // Medical Document -> Doctor (Many Documents -> One Doctor)
     modelBuilder.Entity<MedicalDocument>()
         .HasOne(document => document.UploadedByDoctor)

@@ -1,14 +1,15 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
+using System.ComponentModel.DataAnnotations;
 
-namespace SmartPatientHealthRecord.Server.DTOs
+namespace SmartPatientHealthRecord.Server.DTOs;
+
+public class UploadMedicalDocumentDto
 {
-    public class UploadMedicalDocumentDto
-    {
-        [Range(1, int.MaxValue)]
-        public int PatientId { get; set; }
+    [Required]
+    public int PatientId { get; set; }
 
-        [Required]
-        public IFormFile File { get; set; } = null!;
-    }
+    public int? MedicalRecordId { get; set; }
+
+    [Required]
+    public IFormFile File { get; set; } = null!;
 }

@@ -51,6 +51,7 @@ interface MedicalDocument {
   uploadedAt: string;
   processingStatus: string;
   ocrText?: string | null;
+  medicalRecordId?: number | null;
 }
 
 export default function DoctorMedicalRecords() {
@@ -590,50 +591,54 @@ export default function DoctorMedicalRecords() {
       setSaving(true);
       setError("");
 
-      // =====================================================
-      // STEP 1: CREATE MEDICAL RECORD
-      // =====================================================
+      // =====================================
+// STEP 1: CREATE MEDICAL RECORD
+// =====================================
 
-      await api.post("/MedicalRecords", {
-        patientId: patient.patientId,
-        diagnosis:
-          formData.diagnosis.trim(),
-        symptoms:
-          formData.symptoms.trim(),
-        notes:
-          formData.notes.trim(),
-      });
+const recordResponse = await api.post<MedicalRecord>(
+  "/MedicalRecords",
+  {
+    patientId: patient.patientId,
+    diagnosis: formData.diagnosis.trim(),
+    symptoms: formData.symptoms.trim(),
+    notes: formData.notes.trim(),
+  }
+);
 
-      // =====================================================
-      // STEP 2: UPLOAD MEDICAL DOCUMENT
-      // =====================================================
+const createdRecord = recordResponse.data;
 
-      if (selectedFile) {
-        const documentFormData =
-          new FormData();
+// =====================================
+// STEP 2: UPLOAD MEDICAL DOCUMENT
+// =====================================
 
-        documentFormData.append(
-          "PatientId",
-          String(patient.patientId)
-        );
+if (selectedFile) {
+  const documentFormData = new FormData();
 
-        documentFormData.append(
-          "File",
-          selectedFile
-        );
+  documentFormData.append(
+    "PatientId",
+    String(patient.patientId)
+  );
 
-        await api.post(
-          "/MedicalDocuments",
-          documentFormData,
-          {
-            headers: {
-              "Content-Type":
-                "multipart/form-data",
-            },
-          }
-        );
-      }
+  documentFormData.append(
+    "MedicalRecordId",
+    String(createdRecord.medicalRecordId)
+  );
 
+  documentFormData.append(
+    "File",
+    selectedFile
+  );
+
+  await api.post(
+    "/MedicalDocuments",
+    documentFormData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    }
+  );
+}
       // =====================================================
       // STEP 3: RESET FORM
       // =====================================================

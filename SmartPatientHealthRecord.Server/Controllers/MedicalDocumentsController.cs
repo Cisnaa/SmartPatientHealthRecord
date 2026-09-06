@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartPatientHealthRecord.Server.Data;
 using SmartPatientHealthRecord.Server.DTOs;
 using SmartPatientHealthRecord.Server.Models;
+using SmartPatientHealthRecord.Server.Services;
 using System.Security.Claims;
 
 namespace SmartPatientHealthRecord.Server.Controllers;
@@ -15,13 +16,27 @@ public class MedicalDocumentsController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
     private readonly IWebHostEnvironment _environment;
+    private readonly OcrService _ocrService;
+    private readonly MedicalInformationExtractionService
+        _medicalInformationExtractionService;
+    private readonly MedicalSummaryService
+    _medicalSummaryService;
 
     public MedicalDocumentsController(
         ApplicationDbContext context,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        OcrService ocrService,
+MedicalInformationExtractionService
+    medicalInformationExtractionService,
+MedicalSummaryService medicalSummaryService)
     {
         _context = context;
         _environment = environment;
+        _ocrService = ocrService;
+        _medicalInformationExtractionService =
+            medicalInformationExtractionService;
+        _medicalSummaryService =
+        medicalSummaryService;
     }
 
     // =========================================================
@@ -31,10 +46,12 @@ public class MedicalDocumentsController : ControllerBase
 
     [HttpGet("my")]
     [Authorize(Roles = "Patient")]
-    public async Task<ActionResult<IEnumerable<MedicalDocumentDto>>> GetMyDocuments()
+    public async Task<ActionResult<IEnumerable<MedicalDocumentDto>>>
+        GetMyDocuments()
     {
         var userIdClaim =
-            User.FindFirstValue(ClaimTypes.NameIdentifier);
+            User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
         if (!int.TryParse(userIdClaim, out var userId))
         {
@@ -42,9 +59,10 @@ public class MedicalDocumentsController : ControllerBase
                 "Invalid user information.");
         }
 
-        var patient = await _context.Patients
-            .FirstOrDefaultAsync(
-                p => p.UserId == userId);
+        var patient =
+            await _context.Patients
+                .FirstOrDefaultAsync(
+                    p => p.UserId == userId);
 
         if (patient == null)
         {
@@ -52,39 +70,47 @@ public class MedicalDocumentsController : ControllerBase
                 "Patient profile not found.");
         }
 
-        var documents = await _context.MedicalDocuments
-            .Where(d => d.PatientId == patient.PatientId)
-            .OrderByDescending(d => d.UploadedAt)
-            .Select(d => new MedicalDocumentDto
-            {
-                MedicalDocumentId =
-                    d.MedicalDocumentId,
+        var documents =
+            await _context.MedicalDocuments
+                .Where(
+                    d => d.PatientId ==
+                         patient.PatientId)
+                .OrderByDescending(
+                    d => d.UploadedAt)
+                .Select(
+                    d => new MedicalDocumentDto
+                    {
+                        MedicalDocumentId =
+                            d.MedicalDocumentId,
 
-                PatientId =
-                    d.PatientId,
+                        PatientId =
+                            d.PatientId,
 
-                UploadedByDoctorId =
-                    d.UploadedByDoctorId,
+                        MedicalRecordId =
+                            d.MedicalRecordId,
 
-                FileName =
-                    d.FileName,
+                        UploadedByDoctorId =
+                            d.UploadedByDoctorId,
 
-                FileType =
-                    d.FileType,
+                        FileName =
+                            d.FileName,
 
-                FilePath =
-                    d.FilePath,
+                        FileType =
+                            d.FileType,
 
-                UploadedAt =
-                    d.UploadedAt,
+                        FilePath =
+                            d.FilePath,
 
-                ProcessingStatus =
-                    d.ProcessingStatus,
+                        UploadedAt =
+                            d.UploadedAt,
 
-                OCRText =
-                    d.OCRText
-            })
-            .ToListAsync();
+                        ProcessingStatus =
+                            d.ProcessingStatus,
+
+                        OCRText =
+                            d.OCRText
+                    })
+                .ToListAsync();
 
         return Ok(documents);
     }
@@ -99,39 +125,46 @@ public class MedicalDocumentsController : ControllerBase
     public async Task<ActionResult<IEnumerable<MedicalDocumentDto>>>
         GetPatientDocuments(int patientId)
     {
-        var documents = await _context.MedicalDocuments
-            .Where(d => d.PatientId == patientId)
-            .OrderByDescending(d => d.UploadedAt)
-            .Select(d => new MedicalDocumentDto
-            {
-                MedicalDocumentId =
-                    d.MedicalDocumentId,
+        var documents =
+            await _context.MedicalDocuments
+                .Where(
+                    d => d.PatientId == patientId)
+                .OrderByDescending(
+                    d => d.UploadedAt)
+                .Select(
+                    d => new MedicalDocumentDto
+                    {
+                        MedicalDocumentId =
+                            d.MedicalDocumentId,
 
-                PatientId =
-                    d.PatientId,
+                        PatientId =
+                            d.PatientId,
 
-                UploadedByDoctorId =
-                    d.UploadedByDoctorId,
+                        MedicalRecordId =
+                            d.MedicalRecordId,
 
-                FileName =
-                    d.FileName,
+                        UploadedByDoctorId =
+                            d.UploadedByDoctorId,
 
-                FileType =
-                    d.FileType,
+                        FileName =
+                            d.FileName,
 
-                FilePath =
-                    d.FilePath,
+                        FileType =
+                            d.FileType,
 
-                UploadedAt =
-                    d.UploadedAt,
+                        FilePath =
+                            d.FilePath,
 
-                ProcessingStatus =
-                    d.ProcessingStatus,
+                        UploadedAt =
+                            d.UploadedAt,
 
-                OCRText =
-                    d.OCRText
-            })
-            .ToListAsync();
+                        ProcessingStatus =
+                            d.ProcessingStatus,
+
+                        OCRText =
+                            d.OCRText
+                    })
+                .ToListAsync();
 
         return Ok(documents);
     }
@@ -146,39 +179,44 @@ public class MedicalDocumentsController : ControllerBase
     public async Task<ActionResult<MedicalDocumentDto>>
         GetDocument(int id)
     {
-        var document = await _context.MedicalDocuments
-            .Where(d =>
-                d.MedicalDocumentId == id)
-            .Select(d => new MedicalDocumentDto
-            {
-                MedicalDocumentId =
-                    d.MedicalDocumentId,
+        var document =
+            await _context.MedicalDocuments
+                .Where(
+                    d => d.MedicalDocumentId == id)
+                .Select(
+                    d => new MedicalDocumentDto
+                    {
+                        MedicalDocumentId =
+                            d.MedicalDocumentId,
 
-                PatientId =
-                    d.PatientId,
+                        PatientId =
+                            d.PatientId,
 
-                UploadedByDoctorId =
-                    d.UploadedByDoctorId,
+                        MedicalRecordId =
+                            d.MedicalRecordId,
 
-                FileName =
-                    d.FileName,
+                        UploadedByDoctorId =
+                            d.UploadedByDoctorId,
 
-                FileType =
-                    d.FileType,
+                        FileName =
+                            d.FileName,
 
-                FilePath =
-                    d.FilePath,
+                        FileType =
+                            d.FileType,
 
-                UploadedAt =
-                    d.UploadedAt,
+                        FilePath =
+                            d.FilePath,
 
-                ProcessingStatus =
-                    d.ProcessingStatus,
+                        UploadedAt =
+                            d.UploadedAt,
 
-                OCRText =
-                    d.OCRText
-            })
-            .FirstOrDefaultAsync();
+                        ProcessingStatus =
+                            d.ProcessingStatus,
+
+                        OCRText =
+                            d.OCRText
+                    })
+                .FirstOrDefaultAsync();
 
         if (document == null)
         {
@@ -188,6 +226,269 @@ public class MedicalDocumentsController : ControllerBase
 
         return Ok(document);
     }
+
+
+    // =========================================================
+// GET: api/MedicalDocuments/{id}/results
+// Doctor or Patient gets extracted medical test results
+// =========================================================
+
+[HttpGet("{id:int}/results")]
+[Authorize(Roles = "Doctor,Patient")]
+public async Task<ActionResult<IEnumerable<MedicalTestResultDto>>>
+    GetMedicalTestResults(int id)
+{
+    // =====================================================
+    // FIND DOCUMENT
+    // =====================================================
+
+    var document =
+        await _context.MedicalDocuments
+            .FirstOrDefaultAsync(
+                d => d.MedicalDocumentId == id);
+
+    if (document == null)
+    {
+        return NotFound(
+            "Medical document not found.");
+    }
+
+    // =====================================================
+    // PATIENT OWNERSHIP CHECK
+    // =====================================================
+
+    if (User.IsInRole("Patient"))
+    {
+        var userIdClaim =
+            User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(
+                userIdClaim,
+                out var userId))
+        {
+            return Unauthorized(
+                "Invalid user information.");
+        }
+
+        var patient =
+            await _context.Patients
+                .FirstOrDefaultAsync(
+                    p => p.UserId == userId);
+
+        if (patient == null)
+        {
+            return Unauthorized(
+                "Patient profile not found.");
+        }
+
+        // Patient can only see their own results.
+        if (document.PatientId != patient.PatientId)
+        {
+            return Forbid();
+        }
+    }
+
+    // =====================================================
+    // GET EXTRACTED RESULTS
+    // =====================================================
+
+    var results =
+        await _context.MedicalTestResults
+            .Where(
+                r =>
+                    r.MedicalDocumentId == id)
+            .OrderBy(
+                r => r.MedicalTestResultId)
+            .Select(
+                r => new MedicalTestResultDto
+                {
+                    MedicalTestResultId =
+                        r.MedicalTestResultId,
+
+                    MedicalDocumentId =
+                        r.MedicalDocumentId,
+
+                    TestName =
+                        r.TestName,
+
+                    ResultValue =
+                        r.ResultValue,
+
+                    Unit =
+                        r.Unit,
+
+                    ReferenceRange =
+                        r.ReferenceRange,
+
+                    Status =
+                        r.Status
+                })
+            .ToListAsync();
+
+    return Ok(results);
+}
+
+// =========================================================
+// GET: api/MedicalDocuments/{id}/summary
+// Patient or Doctor gets an intelligent medical summary
+// =========================================================
+
+[HttpGet("{id:int}/summary")]
+[Authorize(Roles = "Doctor,Patient")]
+public async Task<ActionResult<MedicalSummaryDto>>
+    GetMedicalSummary(int id)
+{
+    // =====================================================
+    // FIND DOCUMENT
+    // =====================================================
+
+    var document =
+        await _context.MedicalDocuments
+            .FirstOrDefaultAsync(
+                d => d.MedicalDocumentId == id);
+
+    if (document == null)
+    {
+        return NotFound(
+            "Medical document not found.");
+    }
+
+    // =====================================================
+    // PATIENT OWNERSHIP CHECK
+    // =====================================================
+
+    if (User.IsInRole("Patient"))
+    {
+        var userIdClaim =
+            User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(
+                userIdClaim,
+                out var userId))
+        {
+            return Unauthorized(
+                "Invalid user information.");
+        }
+
+        var patient =
+            await _context.Patients
+                .FirstOrDefaultAsync(
+                    p => p.UserId == userId);
+
+        if (patient == null)
+        {
+            return Unauthorized(
+                "Patient profile not found.");
+        }
+
+        if (document.PatientId !=
+            patient.PatientId)
+        {
+            return Forbid();
+        }
+    }
+
+    // =====================================================
+    // GET STRUCTURED RESULTS
+    // =====================================================
+
+    var results =
+        await _context.MedicalTestResults
+            .Where(
+                r =>
+                    r.MedicalDocumentId == id)
+            .OrderBy(
+                r => r.MedicalTestResultId)
+            .ToListAsync();
+
+    // =====================================================
+    // GENERATE SUMMARY
+    // =====================================================
+
+    var summary =
+        _medicalSummaryService
+            .GenerateSummary(results);
+
+    // =====================================================
+    // STATISTICS
+    // =====================================================
+
+    var normal =
+        results.Count(r =>
+            r.Status.Equals(
+                "Normal",
+                StringComparison.OrdinalIgnoreCase));
+
+    var high =
+        results.Count(r =>
+            r.Status.Equals(
+                "High",
+                StringComparison.OrdinalIgnoreCase));
+
+    var low =
+        results.Count(r =>
+            r.Status.Equals(
+                "Low",
+                StringComparison.OrdinalIgnoreCase));
+
+    var unknown =
+        results.Count(r =>
+            r.Status.Equals(
+                "Unknown",
+                StringComparison.OrdinalIgnoreCase));
+
+    var abnormalResults =
+        results
+            .Where(r =>
+                r.Status.Equals(
+                    "High",
+                    StringComparison.OrdinalIgnoreCase)
+                ||
+                r.Status.Equals(
+                    "Low",
+                    StringComparison.OrdinalIgnoreCase))
+            .Select(r =>
+                $"{r.TestName}: " +
+                $"{r.ResultValue} " +
+                $"{r.Unit ?? ""}".Trim())
+            .ToList();
+
+    // =====================================================
+    // RESPONSE
+    // =====================================================
+
+    var response =
+        new MedicalSummaryDto
+        {
+            MedicalDocumentId =
+                document.MedicalDocumentId,
+
+            Summary =
+                summary,
+
+            TotalTests =
+                results.Count,
+
+            NormalTests =
+                normal,
+
+            HighTests =
+                high,
+
+            LowTests =
+                low,
+
+            UnknownTests =
+                unknown,
+
+            AbnormalResults =
+                abnormalResults
+        };
+
+    return Ok(response);
+}
 
     // =========================================================
     // GET: api/MedicalDocuments/{id}/file
@@ -244,8 +545,6 @@ public class MedicalDocumentsController : ControllerBase
                     "Patient profile not found.");
             }
 
-            // VERY IMPORTANT:
-            // Patient can only access their own document.
             if (document.PatientId !=
                 patient.PatientId)
             {
@@ -301,8 +600,7 @@ public class MedicalDocumentsController : ControllerBase
 
         if (!fullPath.StartsWith(
                 storageRoot,
-                StringComparison
-                    .OrdinalIgnoreCase))
+                StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest(
                 "Invalid document path.");
@@ -312,8 +610,7 @@ public class MedicalDocumentsController : ControllerBase
         // CHECK PHYSICAL FILE
         // =====================================================
 
-        if (!System.IO.File.Exists(
-                fullPath))
+        if (!System.IO.File.Exists(fullPath))
         {
             return NotFound(
                 "The document file could not be found on the server.");
@@ -353,6 +650,10 @@ public class MedicalDocumentsController : ControllerBase
             [FromForm]
             UploadMedicalDocumentDto request)
     {
+        // =====================================================
+        // FILE VALIDATION
+        // =====================================================
+
         if (request.File == null ||
             request.File.Length == 0)
         {
@@ -367,15 +668,43 @@ public class MedicalDocumentsController : ControllerBase
                 "File size cannot exceed 10 MB.");
         }
 
+        // =====================================================
+        // CHECK PATIENT
+        // =====================================================
+
         var patientExists =
-            await _context.Patients.AnyAsync(
-                p => p.PatientId ==
-                    request.PatientId);
+            await _context.Patients
+                .AnyAsync(
+                    p => p.PatientId ==
+                         request.PatientId);
 
         if (!patientExists)
         {
             return NotFound(
                 "Patient not found.");
+        }
+
+        // =====================================================
+        // CHECK MEDICAL RECORD
+        // =====================================================
+
+        if (request.MedicalRecordId.HasValue)
+        {
+            var recordExists =
+                await _context.MedicalRecords
+                    .AnyAsync(
+                        r =>
+                            r.MedicalRecordId ==
+                                request.MedicalRecordId.Value
+                            &&
+                            r.PatientId ==
+                                request.PatientId);
+
+            if (!recordExists)
+            {
+                return BadRequest(
+                    "The medical record does not belong to this patient.");
+            }
         }
 
         // =====================================================
@@ -511,6 +840,9 @@ public class MedicalDocumentsController : ControllerBase
                 PatientId =
                     request.PatientId,
 
+                MedicalRecordId =
+                    request.MedicalRecordId,
+
                 UploadedByDoctorId =
                     doctor.DoctorId,
 
@@ -550,6 +882,9 @@ public class MedicalDocumentsController : ControllerBase
                 PatientId =
                     document.PatientId,
 
+                MedicalRecordId =
+                    document.MedicalRecordId,
+
                 UploadedByDoctorId =
                     document.UploadedByDoctorId,
 
@@ -580,5 +915,274 @@ public class MedicalDocumentsController : ControllerBase
                     document.MedicalDocumentId
             },
             result);
+    }
+
+    // =========================================================
+    // POST: api/MedicalDocuments/{id}/ocr
+    // Doctor runs OCR + Medical Information Extraction
+    // =========================================================
+
+    [HttpPost("{id:int}/ocr")]
+    [Authorize(Roles = "Doctor")]
+    public async Task<ActionResult<MedicalDocumentDto>>
+        RunOcr(int id)
+    {
+        // =====================================================
+        // FIND DOCUMENT
+        // =====================================================
+
+        var document =
+            await _context.MedicalDocuments
+                .FirstOrDefaultAsync(
+                    d => d.MedicalDocumentId == id);
+
+        if (document == null)
+        {
+            return NotFound(
+                "Medical document not found.");
+        }
+
+        // =====================================================
+        // VALIDATE FILE PATH
+        // =====================================================
+
+        if (string.IsNullOrWhiteSpace(
+                document.FilePath))
+        {
+            return BadRequest(
+                "Document file path is empty.");
+        }
+
+        var contentRoot =
+            _environment.ContentRootPath;
+
+        var relativePath =
+            document.FilePath
+                .Replace(
+                    "/",
+                    Path.DirectorySeparatorChar
+                        .ToString())
+                .Replace(
+                    "\\",
+                    Path.DirectorySeparatorChar
+                        .ToString());
+
+        relativePath =
+            relativePath.TrimStart(
+                Path.DirectorySeparatorChar);
+
+        var fullPath =
+            Path.GetFullPath(
+                Path.Combine(
+                    contentRoot,
+                    relativePath));
+
+        var storageRoot =
+            Path.GetFullPath(
+                Path.Combine(
+                    contentRoot,
+                    "App_Data",
+                    "MedicalDocuments"));
+
+        // =====================================================
+        // PREVENT PATH TRAVERSAL
+        // =====================================================
+
+        if (!fullPath.StartsWith(
+                storageRoot,
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(
+                "Invalid document path.");
+        }
+
+        // =====================================================
+        // CHECK PHYSICAL FILE
+        // =====================================================
+
+        if (!System.IO.File.Exists(fullPath))
+        {
+            return NotFound(
+                "The document file could not be found on the server.");
+        }
+
+        // =====================================================
+        // CHECK FILE TYPE
+        // =====================================================
+
+        var extension =
+            Path.GetExtension(fullPath)
+                .ToLowerInvariant();
+var supportedExtensions =
+    new[]
+    {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".pdf"
+    };
+
+if (!supportedExtensions.Contains(
+        extension))
+{
+    return BadRequest(
+        "OCR supports JPG, JPEG, PNG and PDF files.");
+}
+
+        try
+        {
+            // =================================================
+            // STEP 1: SET PROCESSING STATUS
+            // =================================================
+
+            document.ProcessingStatus =
+                "Processing";
+
+            await _context.SaveChangesAsync();
+
+            // =================================================
+            // STEP 2: RUN OCR
+            // =================================================
+
+            var extractedText =
+                _ocrService.ExtractText(
+                    fullPath);
+
+            // =================================================
+            // STEP 3: SAVE OCR TEXT
+            // =================================================
+
+            document.OCRText =
+                string.IsNullOrWhiteSpace(
+                    extractedText)
+                    ? null
+                    : extractedText.Trim();
+
+            if (string.IsNullOrWhiteSpace(
+                    extractedText))
+            {
+                document.ProcessingStatus =
+                    "Failed";
+
+                await _context.SaveChangesAsync();
+
+                return BadRequest(
+                    "OCR completed but no text could be extracted from the document.");
+            }
+
+            // =================================================
+            // STEP 4: MEDICAL INFORMATION EXTRACTION
+            // =================================================
+
+            var extractedResults =
+                _medicalInformationExtractionService
+                    .Extract(
+                        extractedText,
+                        document.MedicalDocumentId);
+
+            // =================================================
+            // STEP 5: REMOVE OLD EXTRACTION RESULTS
+            //
+            // This prevents duplicate results if OCR is
+            // executed again for the same document.
+            // =================================================
+
+            var existingResults =
+                await _context.MedicalTestResults
+                    .Where(
+                        r =>
+                            r.MedicalDocumentId ==
+                            document.MedicalDocumentId)
+                    .ToListAsync();
+
+            if (existingResults.Count > 0)
+            {
+                _context.MedicalTestResults
+                    .RemoveRange(
+                        existingResults);
+            }
+
+            // =================================================
+            // STEP 6: SAVE NEW EXTRACTION RESULTS
+            // =================================================
+
+            if (extractedResults.Count > 0)
+            {
+                _context.MedicalTestResults
+                    .AddRange(
+                        extractedResults);
+            }
+
+            // =================================================
+            // STEP 7: MARK COMPLETE
+            // =================================================
+
+            document.ProcessingStatus =
+                "Completed";
+
+            await _context.SaveChangesAsync();
+
+            // =================================================
+            // STEP 8: RETURN DOCUMENT
+            // =================================================
+
+            var result =
+                new MedicalDocumentDto
+                {
+                    MedicalDocumentId =
+                        document.MedicalDocumentId,
+
+                    PatientId =
+                        document.PatientId,
+
+                    MedicalRecordId =
+                        document.MedicalRecordId,
+
+                    UploadedByDoctorId =
+                        document.UploadedByDoctorId,
+
+                    FileName =
+                        document.FileName,
+
+                    FileType =
+                        document.FileType,
+
+                    FilePath =
+                        document.FilePath,
+
+                    UploadedAt =
+                        document.UploadedAt,
+
+                    ProcessingStatus =
+                        document.ProcessingStatus,
+
+                    OCRText =
+                        document.OCRText
+                };
+
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            // =================================================
+            // OCR / EXTRACTION FAILED
+            // =================================================
+
+            document.ProcessingStatus =
+                "Failed";
+
+            await _context.SaveChangesAsync();
+
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new
+                {
+                    message =
+                        "Medical document processing failed.",
+
+                    details =
+                        ex.Message
+                });
+        }
     }
 }
