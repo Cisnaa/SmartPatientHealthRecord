@@ -44,9 +44,17 @@ export const getMedicalTestResults = (
   api.get<MedicalTestResult[]>(
     `/MedicalDocuments/${medicalDocumentId}/results`
   );
-  export const getMedicalSummary = (
+
+export const getMedicalSummary = (
   medicalDocumentId: number
 ) =>
   api.get<MedicalSummary>(
     `/MedicalDocuments/${medicalDocumentId}/summary`
+  );
+
+// Runs OCR + medical information extraction for a document.
+// Reuses the existing backend endpoint POST /MedicalDocuments/{id}/ocr.
+export const runOcr = (medicalDocumentId: number) =>
+  api.post<MedicalDocument>(
+    `/MedicalDocuments/${medicalDocumentId}/ocr`
   );

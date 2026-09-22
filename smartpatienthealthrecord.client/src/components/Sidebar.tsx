@@ -3,11 +3,7 @@ import {
   House,
   User,
   FolderOpen,
-  Pill,
-  FlaskConical,
   Brain,
-  CalendarDays,
-  Search,
   Settings,
   CircleHelp,
   LogOut,
@@ -38,7 +34,7 @@ export default function Sidebar() {
       </div>
 
       {/* Menu */}
-      <nav className="flex-1 overflow-y-auto mt-5">
+      <nav className="mt-5 flex-1 overflow-y-auto">
 
         <SidebarItem
           to="/dashboard"
@@ -59,36 +55,10 @@ export default function Sidebar() {
         />
 
         <SidebarItem
-          to="/prescriptions"
-          icon={<Pill size={20} />}
-          text="Prescriptions"
-        />
-
-        <SidebarItem
-          to="/lab-reports"
-          icon={<FlaskConical size={20} />}
-          text="Lab Reports"
-        />
-
-        <SidebarItem
           to="/ai-summary"
           icon={<Brain size={20} />}
-          text="AI Summary"
+          text="AI Health Summary"
         />
-
-        <SidebarItem
-          to="/medical-timeline"
-          icon={<CalendarDays size={20} />}
-          text="Medical Timeline"
-        />
-
-        <SidebarItem
-          to="/search-records"
-          icon={<Search size={20} />}
-          text="Search Records"
-        />
-
-        
 
         <SidebarItem
           to="/settings"
@@ -106,7 +76,6 @@ export default function Sidebar() {
 
       {/* Logout */}
       <div className="border-t border-indigo-900 p-2">
-
         <button
           type="button"
           onClick={logout}
@@ -118,7 +87,6 @@ export default function Sidebar() {
             Logout
           </span>
         </button>
-
       </div>
 
     </aside>

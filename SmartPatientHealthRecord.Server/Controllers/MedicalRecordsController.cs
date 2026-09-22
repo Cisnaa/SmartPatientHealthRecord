@@ -97,6 +97,37 @@ namespace SmartPatientHealthRecord.Server.Controllers
             return CreatedAtAction(nameof(GetPatientRecords), new { patientId = record.PatientId }, response);
         }
 
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Doctor")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+
+            var doctor = await _context.Doctors
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.UserId == userId);
+            if (doctor == null) return Forbid();
+
+            var record = await _context.MedicalRecords
+                .FirstOrDefaultAsync(item => item.MedicalRecordId == id);
+            if (record == null) return NotFound("Medical record was not found.");
+
+            // The data model links medical documents to a record with
+            // DeleteBehavior.Restrict. Documents must not be cascaded away,
+            // so a record that still has linked documents cannot be removed.
+            var hasLinkedDocuments = await _context.MedicalDocuments
+                .AnyAsync(document => document.MedicalRecordId == id);
+            if (hasLinkedDocuments)
+            {
+                return Conflict("This medical record has linked medical documents and cannot be deleted.");
+            }
+
+            _context.MedicalRecords.Remove(record);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
         private bool TryGetUserId(out int userId) => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
 
         private static MedicalRecordDto ToDto(MedicalRecord record) => new()
