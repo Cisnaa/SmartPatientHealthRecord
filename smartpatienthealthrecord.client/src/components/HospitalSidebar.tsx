@@ -1,16 +1,10 @@
 import {
   House,
   User,
-  Building2,
   UserRound,
   Users,
-  CalendarDays,
   FileText,
-  Bed,
-  FlaskConical,
-  Pill,
   Settings,
-  CircleHelp,
   LogOut,
 } from "lucide-react";
 
@@ -56,12 +50,6 @@ export default function HospitalSidebar() {
         />
 
         <HospitalSidebarItem
-          to="/hospital/departments"
-          icon={<Building2 size={20} />}
-          text="Departments"
-        />
-
-        <HospitalSidebarItem
           to="/hospital/doctors"
           icon={<UserRound size={20} />}
           text="Doctors"
@@ -80,47 +68,15 @@ export default function HospitalSidebar() {
         />
 
         <HospitalSidebarItem
-          to="/hospital/appointments"
-          icon={<CalendarDays size={20} />}
-          text="Appointments"
-        />
-
-        <HospitalSidebarItem
           to="/hospital/reports"
           icon={<FileText size={20} />}
-          text="Reports & Analytics"
+          text="Hospital Analytics"
         />
-
-        <HospitalSidebarItem
-          to="/hospital/beds"
-          icon={<Bed size={20} />}
-          text="Bed Management"
-        />
-
-        <HospitalSidebarItem
-          to="/hospital/lab"
-          icon={<FlaskConical size={20} />}
-          text="Lab & Diagnostics"
-        />
-
-        <HospitalSidebarItem
-          to="/hospital/pharmacy"
-          icon={<Pill size={20} />}
-          text="Pharmacy"
-        />
-
-        
 
         <HospitalSidebarItem
           to="/hospital/settings"
           icon={<Settings size={20} />}
           text="Settings"
-        />
-
-        <HospitalSidebarItem
-          to="/hospital/help"
-          icon={<CircleHelp size={20} />}
-          text="Help"
         />
 
       </nav>

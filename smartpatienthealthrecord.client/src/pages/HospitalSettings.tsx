@@ -8,7 +8,10 @@ import {
   LockKeyhole,
   CreditCard,
   FileText,
+  LogOut,
 } from "lucide-react";
+
+import { useNavigate } from "react-router-dom";
 
 import HospitalSidebar from "../components/HospitalSidebar";
 import HospitalTopBar from "../components/HospitalTopBar";
@@ -19,12 +22,19 @@ import {
 } from "../services/hospitalService";
 
 export default function HospitalSettings() {
+  const navigate = useNavigate();
   const [hospital, setHospital] =
     useState<HospitalProfile | null>(null);
 
   const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState("");
+
+  const logout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/login", { replace: true });
+  };
 
   useEffect(() => {
     getHospitalProfile()
@@ -223,12 +233,34 @@ export default function HospitalSettings() {
                     </h3>
 
                     <p className="mt-1 text-sm leading-6 text-slate-500">
-                      Password changing is not configured yet.
+                      Password changing is not available for this account.
+                      Use Logout to end the current session on this device.
                     </p>
 
                   </div>
 
                 </div>
+
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 p-5">
+
+                <h3 className="font-semibold text-slate-800">
+                  End Current Session
+                </h3>
+
+                <p className="mt-1 text-sm leading-6 text-slate-600">
+                  Sign out of the Hospital Portal on this device.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+                >
+                  <LogOut size={17} />
+                  Logout
+                </button>
 
               </div>
 

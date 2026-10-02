@@ -62,17 +62,29 @@ namespace SmartPatientHealthRecord.Server.Controllers
 
             return Ok(new HospitalDashboardDto
             {
-                TotalDoctors = await _context.Doctors.CountAsync(doctor => doctor.HospitalId == hospital.HospitalId),
-                TotalPatients = await visits.Select(record => record.PatientId).Distinct().CountAsync(),
-                PatientVisits = await visits.CountAsync(),
-                RecentVisits = await visits.OrderByDescending(record => record.CreatedAt).Take(5)
-                    .Select(record => new DashboardMedicalRecordDto
-                    {
-                        MedicalRecordId = record.MedicalRecordId,
-                        PatientName = record.Patient.FullName,
-                        Diagnosis = record.Diagnosis,
-                        CreatedAt = record.CreatedAt
-                    }).ToListAsync()
+                TotalDoctors = await _context.Doctors
+        .CountAsync(doctor => doctor.HospitalId == hospital.HospitalId),
+
+    TotalPatients = await visits
+        .Select(record => record.PatientId)
+        .Distinct()
+        .CountAsync(),
+
+    PatientVisits = await visits.CountAsync(),
+
+    TotalMedicalRecords = await visits.CountAsync(),
+
+    RecentVisits = await visits
+        .OrderByDescending(record => record.CreatedAt)
+        .Take(5)
+        .Select(record => new DashboardMedicalRecordDto
+        {
+            MedicalRecordId = record.MedicalRecordId,
+            PatientName = record.Patient.FullName,
+            Diagnosis = record.Diagnosis,
+            CreatedAt = record.CreatedAt
+        })
+        .ToListAsync()
             });
         }
 
@@ -138,6 +150,32 @@ namespace SmartPatientHealthRecord.Server.Controllers
             }).ToListAsync());
         }
 
+        [HttpGet("doctors/{doctorCode}")]
+        public async Task<ActionResult<HospitalDoctorDto>> GetDoctorDetails(string doctorCode)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+            var hospital = await _context.Hospitals.AsNoTracking().FirstOrDefaultAsync(item => item.UserId == userId);
+            if (hospital == null) return Forbid();
+
+            // Doctor ownership is enforced in the same query: a doctor can only be returned
+            // when it belongs to the authenticated hospital, never by DoctorCode alone.
+            var doctor = await _context.Doctors.AsNoTracking().Include(item => item.User)
+                .FirstOrDefaultAsync(item => item.DoctorCode == doctorCode && item.HospitalId == hospital.HospitalId);
+
+            if (doctor == null)
+                return NotFound("Doctor was not found for this hospital.");
+
+            return Ok(new HospitalDoctorDto
+            {
+                DoctorCode = doctor.DoctorCode,
+                FullName = doctor.FullName,
+                MedicalRegistrationNumber = doctor.MedicalRegistrationNumber,
+                Specialization = doctor.Specialization,
+                Phone = doctor.Phone,
+                Email = doctor.User.Email
+            });
+        }
+
         [HttpGet("patients")]
         public async Task<ActionResult<IEnumerable<HospitalPatientDto>>> GetPatients([FromQuery] string? query)
         {
@@ -165,6 +203,61 @@ namespace SmartPatientHealthRecord.Server.Controllers
                 Phone = patient.Phone
             }).ToListAsync());
         }
+        [HttpGet("patients/{patientCode}")]
+public async Task<ActionResult<HospitalPatientDetailsDto>> GetPatientDetails(
+    string patientCode)
+{
+    if (!TryGetUserId(out var userId))
+        return Unauthorized();
+
+    var hospital = await _context.Hospitals
+        .AsNoTracking()
+        .FirstOrDefaultAsync(item => item.UserId == userId);
+
+    if (hospital == null)
+        return Forbid();
+
+    var patient = await _context.Patients
+        .AsNoTracking()
+        .Include(p => p.MedicalRecords)
+            .ThenInclude(record => record.Doctor)
+        .FirstOrDefaultAsync(p =>
+            p.PatientCode == patientCode &&
+            p.MedicalRecords.Any(record =>
+                record.Doctor.HospitalId == hospital.HospitalId));
+
+    if (patient == null)
+        return NotFound("Patient was not found for this hospital.");
+
+    var records = patient.MedicalRecords
+        .Where(record => record.Doctor.HospitalId == hospital.HospitalId)
+        .OrderByDescending(record => record.CreatedAt)
+        .Select(record => new HospitalPatientMedicalRecordDto
+        {
+            MedicalRecordId = record.MedicalRecordId,
+            DoctorName = record.Doctor.FullName,
+            DoctorCode = record.Doctor.DoctorCode,
+            Diagnosis = record.Diagnosis,
+            Symptoms = record.Symptoms,
+            Notes = record.Notes,
+            CreatedAt = record.CreatedAt
+        })
+        .ToList();
+
+    return Ok(new HospitalPatientDetailsDto
+    {
+        PatientCode = patient.PatientCode,
+        FullName = patient.FullName,
+        Gender = patient.Gender,
+        DOB = patient.DOB,
+        Occupation = patient.Occupation,
+        BloodGroup = patient.BloodGroup,
+        Phone = patient.Phone,
+        Address = patient.Address,
+        EmergencyContact = patient.EmergencyContact,
+        MedicalRecords = records
+    });
+}
 
         [HttpGet("medical-records")]
         public async Task<ActionResult<IEnumerable<HospitalMedicalRecordDto>>> GetMedicalRecords([FromQuery] string? query)
@@ -202,6 +295,40 @@ namespace SmartPatientHealthRecord.Server.Controllers
                     Notes = record.Notes,
                     CreatedAt = record.CreatedAt
                 }).ToListAsync());
+        }
+
+        [HttpGet("medical-records/{id:int}")]
+        public async Task<ActionResult<HospitalMedicalRecordDto>> GetMedicalRecordDetails(int id)
+        {
+            if (!TryGetUserId(out var userId)) return Unauthorized();
+
+            var hospital = await _context.Hospitals.AsNoTracking()
+                .FirstOrDefaultAsync(item => item.UserId == userId);
+            if (hospital == null) return Forbid();
+
+            // The hospital condition is part of the record lookup so an ID from a
+            // different hospital is never returned.
+            var record = await _context.MedicalRecords.AsNoTracking()
+                .Where(item => item.MedicalRecordId == id
+                    && item.Doctor.HospitalId == hospital.HospitalId)
+                .Select(item => new HospitalMedicalRecordDto
+                {
+                    MedicalRecordId = item.MedicalRecordId,
+                    PatientName = item.Patient.FullName,
+                    PatientCode = item.Patient.PatientCode,
+                    DoctorName = item.Doctor.FullName,
+                    DoctorCode = item.Doctor.DoctorCode,
+                    Diagnosis = item.Diagnosis,
+                    Symptoms = item.Symptoms,
+                    Notes = item.Notes,
+                    CreatedAt = item.CreatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (record == null)
+                return NotFound("Medical record was not found for this hospital.");
+
+            return Ok(record);
         }
 
         private bool TryGetUserId(out int userId)
