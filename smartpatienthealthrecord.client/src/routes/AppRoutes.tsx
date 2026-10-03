@@ -22,9 +22,11 @@ import Prescriptions from "../pages/Prescriptions";
 import MedicalRecords from "../pages/MedicalRecords";
 import LabReports from "../pages/LabReports";
 import AISummary from "../pages/AISummary";
+import HealthTrends from "../pages/HealthTrends";
 import MedicalTimeline from "../pages/MedicalTimeline";
 import SearchRecords from "../pages/SearchRecords";
 import Notifications from "../pages/Notifications";
+import PatientAppointments from "../pages/PatientAppointments";
 import Settings from "../pages/Settings";
 import Help from "../pages/Help";
 
@@ -33,7 +35,9 @@ import DoctorDashboard from "../pages/DoctorDashboard";
 import DoctorProfile from "../pages/DoctorProfile";
 import DoctorPatients from "../pages/DoctorPatients";
 import DoctorPatientDetails from "../pages/DoctorPatientDetails";
+import DoctorPatientHealthTrends from "../pages/DoctorPatientHealthTrends";
 import DoctorMedicalRecords from "../pages/DoctorMedicalRecords";
+import DoctorAppointments from "../pages/DoctorAppointments";
 import DoctorNotifications from "../pages/DoctorNotifications";
 import DoctorSettings from "../pages/DoctorSettings";
 import DoctorHelp from "../pages/DoctorHelp";
@@ -295,6 +299,16 @@ function AppRoutes() {
             }
           />
 
+          {/* Health Trends */}
+          <Route
+            path="/health-trends"
+            element={
+              <PatientPageRoute
+                Component={HealthTrends}
+              />
+            }
+          />
+
           {/* Medical Timeline */}
           <Route
             path="/medical-timeline"
@@ -321,6 +335,16 @@ function AppRoutes() {
             element={
               <PatientPageRoute
                 Component={Notifications}
+              />
+            }
+          />
+
+          {/* Appointments */}
+          <Route
+            path="/appointments"
+            element={
+              <PatientPageRoute
+                Component={PatientAppointments}
               />
             }
           />
@@ -384,10 +408,22 @@ function AppRoutes() {
             element={<DoctorPatientDetails />}
           />
 
+          {/* Patient Health Trends */}
+          <Route
+            path="/doctor/patients/:id/trends"
+            element={<DoctorPatientHealthTrends />}
+          />
+
           {/* Medical Records */}
           <Route
             path="/doctor/medical-records"
             element={<DoctorMedicalRecords />}
+          />
+
+          {/* Doctor Appointments */}
+          <Route
+            path="/doctor/appointments"
+            element={<DoctorAppointments />}
           />
 
           {/* Notifications */}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import DoctorSidebar from "../components/DoctorSidebar";
@@ -33,6 +33,7 @@ import {
   ScanText,
   Search,
   Trash2,
+  TrendingUp,
   Upload,
   User,
   X,
@@ -127,7 +128,11 @@ export default function DoctorMedicalRecords() {
 
   const [previewType, setPreviewType] = useState<"image" | "pdf" | null>(null);
 
+  const [showNewFilePreview, setShowNewFilePreview] = useState(false);
+
   const [uploading, setUploading] = useState(false);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // =========================================================
   // OCR STATE
@@ -412,12 +417,25 @@ export default function DoctorMedicalRecords() {
   useEffect(() => {
     const idFromUrl = searchParams.get("patientId");
 
-    if (idFromUrl && idFromUrl !== patientId) {
+    if (idFromUrl) {
       setPatientId(idFromUrl);
       loadPatient(idFromUrl);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams.get("patientId")]);
+
+  // Auto-scroll to upload section if requested
+  useEffect(() => {
+    if (patient && searchParams.get("action") === "upload") {
+      const timer = setTimeout(() => {
+        const el = document.getElementById("medical-documents-upload");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [patient, searchParams]);
 
   const searchRecords = () => {
     setSearchParams(
@@ -487,25 +505,25 @@ export default function DoctorMedicalRecords() {
     setSelectedFile(file);
     setPreviewUrl(objectUrl);
     setPreviewType(file.type === "application/pdf" ? "pdf" : "image");
+    setShowNewFilePreview(false);
   };
 
   const removeSelectedFile = () => {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
 
     setSelectedFile(null);
     setPreviewUrl(null);
     setPreviewType(null);
+    setShowNewFilePreview(false);
   };
 
   const closeDocumentPreview = () => {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-
-    setPreviewUrl(null);
-    setPreviewType(null);
+    setShowNewFilePreview(false);
   };
 
   // =========================================================
@@ -571,9 +589,7 @@ export default function DoctorMedicalRecords() {
       documentFormData.append("PatientId", String(patient.patientId));
       documentFormData.append("File", selectedFile);
 
-      await api.post("/MedicalDocuments", documentFormData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      await api.post("/MedicalDocuments", documentFormData);
 
       removeSelectedFile();
 
@@ -924,19 +940,29 @@ export default function DoctorMedicalRecords() {
               {/* PATIENT INFORMATION */}
               <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-200 bg-slate-50 px-6 py-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
-                      <User size={24} />
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                        <User size={24} />
+                      </div>
+
+                      <div>
+                        <h2 className="text-xl font-bold text-slate-900">
+                          Patient Information
+                        </h2>
+                        <p className="mt-1 text-sm text-slate-500">
+                          {getPatientCode()}
+                        </p>
+                      </div>
                     </div>
 
-                    <div>
-                      <h2 className="text-xl font-bold text-slate-900">
-                        Patient Information
-                      </h2>
-                      <p className="mt-1 text-sm text-slate-500">
-                        {getPatientCode()}
-                      </p>
-                    </div>
+                    <Link
+                      to={`/doctor/patients/${patient.patientId}/trends`}
+                      className="inline-flex items-center gap-2 self-start rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-100 sm:self-auto"
+                    >
+                      <TrendingUp size={16} />
+                      <span>View Health Trends</span>
+                    </Link>
                   </div>
                 </div>
 
@@ -1253,6 +1279,7 @@ export default function DoctorMedicalRecords() {
 
                 {/* UPLOAD CARD */}
                 <form
+                  id="medical-documents-upload"
                   onSubmit={handleUploadDocument}
                   className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
                 >
@@ -1273,13 +1300,14 @@ export default function DoctorMedicalRecords() {
 
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
                     <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50">
-                      <Upload size={18} className="text-emerald-600" />
+                      <Upload size={18} className="text-emerald-600 shrink-0" />
                       <span className="truncate">
                         {selectedFile
-                          ? selectedFile.name
-                          : "Choose a file to upload"}
+                          ? `${selectedFile.name} (${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB)`
+                          : "Choose a file to upload (click or drag & drop)"}
                       </span>
                       <input
+                        ref={fileInputRef}
                         type="file"
                         hidden
                         accept=".pdf,.jpg,.jpeg,.png"
@@ -1287,12 +1315,21 @@ export default function DoctorMedicalRecords() {
                       />
                     </label>
 
-                    {selectedFile && (
+                    {!selectedFile ? (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                      >
+                        <Upload size={16} />
+                        Browse File
+                      </button>
+                    ) : (
                       <>
                         <button
                           type="button"
-                          onClick={() => setPreviewUrl(previewUrl)}
-                          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                          onClick={() => setShowNewFilePreview(true)}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                         >
                           <Eye size={16} />
                           Preview
@@ -1301,7 +1338,7 @@ export default function DoctorMedicalRecords() {
                         <button
                           type="button"
                           onClick={removeSelectedFile}
-                          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                         >
                           <X size={16} />
                           Remove
@@ -1310,12 +1347,12 @@ export default function DoctorMedicalRecords() {
                         <button
                           type="submit"
                           disabled={uploading}
-                          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 shadow-sm"
                         >
                           {uploading && (
                             <Loader2 size={16} className="animate-spin" />
                           )}
-                          {uploading ? "Uploading..." : "Upload"}
+                          {uploading ? "Uploading..." : "Upload Document"}
                         </button>
                       </>
                     )}
@@ -1325,9 +1362,20 @@ export default function DoctorMedicalRecords() {
                 {/* DOCUMENT LIST */}
                 <div className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
-                    <h3 className="font-bold text-slate-900">
-                      Uploaded Documents
-                    </h3>
+                    <div className="flex items-center gap-3">
+                      <h3 className="font-bold text-slate-900">
+                        Uploaded Documents
+                      </h3>
+                      {patient && (
+                        <Link
+                          to={`/doctor/patients/${patient.patientId}/trends`}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-100"
+                        >
+                          <TrendingUp size={13} />
+                          <span>Health Trends</span>
+                        </Link>
+                      )}
+                    </div>
                     <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
                       {documents.length}{" "}
                       {documents.length === 1 ? "Document" : "Documents"}
@@ -1464,7 +1512,7 @@ export default function DoctorMedicalRecords() {
           )}
 
           {/* NEW FILE PREVIEW MODAL */}
-          {previewUrl && previewType && (
+          {showNewFilePreview && previewUrl && previewType && (
             <Modal
               title="Document Preview"
               subtitle={selectedFile?.name}
@@ -1626,12 +1674,23 @@ export default function DoctorMedicalRecords() {
               onClose={closeTestResults}
               wide
               footer={
-                <button
-                  onClick={closeTestResults}
-                  className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
-                >
-                  Close
-                </button>
+                <div className="flex w-full items-center justify-between">
+                  {patient ? (
+                    <Link
+                      to={`/doctor/patients/${patient.patientId}/trends`}
+                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-100"
+                    >
+                      <TrendingUp size={15} />
+                      <span>View Longitudinal Trends for {patient.fullName}</span>
+                    </Link>
+                  ) : <div />}
+                  <button
+                    onClick={closeTestResults}
+                    className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                  >
+                    Close
+                  </button>
+                </div>
               }
             >
               {testResultsLoading ? (

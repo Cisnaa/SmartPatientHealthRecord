@@ -1,5 +1,6 @@
 import {
   Bell,
+  Calendar,
   CircleHelp,
   FolderOpen,
   House,
@@ -82,6 +83,12 @@ export default function DoctorSidebar() {
           "/doctor/medical-records",
           "Medical Records",
           <FolderOpen size={20} />
+        )}
+
+        {item(
+          "/doctor/appointments",
+          "Appointments",
+          <Calendar size={20} />
         )}
 
         {item(

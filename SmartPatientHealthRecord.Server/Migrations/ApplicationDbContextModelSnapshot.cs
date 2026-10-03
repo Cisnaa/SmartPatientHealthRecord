@@ -277,7 +277,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("MedicalDocumentId");
 
-                    b.ToTable("MedicalTestResult");
+                    b.ToTable("MedicalTestResult", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Patient", b =>

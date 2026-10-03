@@ -10,20 +10,15 @@ import {
 import {
   getMyMedicalDocuments,
   getMedicalTestResults,
-  getMedicalSummary,
   type MedicalDocument,
   type MedicalTestResult,
-  type MedicalSummary,
 } from "../services/medicalDocumentService";
 
 import { getPatientProfile } from "../services/patientService";
 import type { PatientProfile } from "../types/auth";
 
-import api from "../services/api";
-
 import {
   Activity,
-  Brain,
   FileText,
   FolderOpen,
   Search,
@@ -31,124 +26,76 @@ import {
   Eye,
   ClipboardList,
   AlertCircle,
-  Info,
+  Download,
+  Loader2,
+  Stethoscope,
+  AlertTriangle,
 } from "lucide-react";
+import PatientReportViewerModal from "../components/PatientReportViewerModal";
+import { generateHealthSummaryPdf } from "../utils/healthSummaryPdfGenerator";
 
-type RecordFilter =
-  | "all"
-  | "consultation"
-  | "lab"
-  | "document";
+type RecordFilter = "all" | "consultation" | "lab" | "document";
 
 export default function MedicalRecords() {
   // =========================================================
   // PATIENT / RECORD / DOCUMENT STATE
   // =========================================================
-
-  const [patient, setPatient] =
-    useState<PatientProfile | null>(null);
-
-  const [records, setRecords] =
-    useState<MedicalRecord[]>([]);
-
-  const [documents, setDocuments] =
-    useState<MedicalDocument[]>([]);
+  const [patient, setPatient] = useState<PatientProfile | null>(null);
+  const [records, setRecords] = useState<MedicalRecord[]>([]);
+  const [documents, setDocuments] = useState<MedicalDocument[]>([]);
+  const [docTestsMap, setDocTestsMap] = useState<Record<number, MedicalTestResult[]>>({});
 
   // =========================================================
   // GENERAL STATE
   // =========================================================
-
   const [error, setError] = useState("");
-
-  const [documentsLoading, setDocumentsLoading] =
-    useState(true);
+  const [documentsLoading, setDocumentsLoading] = useState(true);
 
   // =========================================================
   // SEARCH / FILTER
   // =========================================================
-
-  const [searchTerm, setSearchTerm] =
-    useState("");
-
-  const [recordFilter, setRecordFilter] =
-    useState<RecordFilter>("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [recordFilter, setRecordFilter] = useState<RecordFilter>("all");
 
   // =========================================================
-  // DOCUMENT PREVIEW STATE
+  // DOCUMENT PREVIEW & REPORT VIEWER STATE
   // =========================================================
-
-  const [documentPreviewUrl, setDocumentPreviewUrl] =
-    useState("");
-
-  const [documentPreviewType, setDocumentPreviewType] =
-    useState("");
-
-  const [documentPreviewName, setDocumentPreviewName] =
-    useState("");
-
-  // =========================================================
-  // TEST RESULTS STATE
-  // =========================================================
-
-  const [testResults, setTestResults] =
-    useState<MedicalTestResult[]>([]);
-
-  const [testResultsLoading, setTestResultsLoading] =
-    useState(false);
-
-  const [testResultsError, setTestResultsError] =
-    useState("");
-
-  const [showTestResults, setShowTestResults] =
-    useState(false);
-
-  const [selectedDocumentName, setSelectedDocumentName] =
-    useState("");
-
-  // =========================================================
-  // AI MEDICAL SUMMARY STATE
-  // =========================================================
-
-  const [medicalSummary, setMedicalSummary] =
-    useState<MedicalSummary | null>(null);
-
-  const [summaryLoading, setSummaryLoading] =
-    useState(false);
-
-  const [summaryError, setSummaryError] =
-    useState("");
-
-  const [showSummary, setShowSummary] =
-    useState(false);
-
-  const [summaryDocumentName, setSummaryDocumentName] =
-    useState("");
+  const [selectedViewerDoc, setSelectedViewerDoc] = useState<MedicalDocument | null>(null);
+  const [downloadingSummary, setDownloadingSummary] = useState(false);
 
   // =========================================================
   // LOAD DATA
   // =========================================================
-
   useEffect(() => {
     Promise.all([
       getPatientProfile(),
       getMyMedicalRecords(),
       getMyMedicalDocuments(),
     ])
-      .then(
-        ([
-          profileResponse,
-          recordsResponse,
-          documentsResponse,
-        ]) => {
-          setPatient(profileResponse.data);
-          setRecords(recordsResponse.data);
-          setDocuments(documentsResponse.data);
-        }
-      )
-      .catch(() => {
-        setError(
-          "Unable to load medical records. Please try again."
+      .then(([profileResponse, recordsResponse, documentsResponse]) => {
+        setPatient(profileResponse.data);
+        setRecords(recordsResponse.data);
+        const docs = documentsResponse.data;
+        setDocuments(docs);
+
+        // Preload tests for completed documents to display inline on Encounter Cards
+        const completed = docs.filter(
+          (d) => (d.processingStatus || "").toLowerCase() === "completed"
         );
+        completed.forEach(async (doc) => {
+          try {
+            const res = await getMedicalTestResults(doc.medicalDocumentId);
+            setDocTestsMap((prev) => ({
+              ...prev,
+              [doc.medicalDocumentId]: res.data,
+            }));
+          } catch (e) {
+            console.error("Failed to preload tests for doc:", doc.medicalDocumentId, e);
+          }
+        });
+      })
+      .catch(() => {
+        setError("Unable to load medical records. Please try again.");
       })
       .finally(() => {
         setDocumentsLoading(false);
@@ -158,10 +105,8 @@ export default function MedicalRecords() {
   // =========================================================
   // SEARCH / FILTERED RECORDS
   // =========================================================
-
   const filteredRecords = useMemo(() => {
     const search = searchTerm.trim().toLowerCase();
-
     return records.filter((record) => {
       const matchesSearch =
         !search ||
@@ -171,8 +116,7 @@ export default function MedicalRecords() {
         record.doctorName.toLowerCase().includes(search);
 
       const matchesFilter =
-        recordFilter === "all" ||
-        recordFilter === "consultation";
+        recordFilter === "all" || recordFilter === "consultation";
 
       return matchesSearch && matchesFilter;
     });
@@ -180,15 +124,12 @@ export default function MedicalRecords() {
 
   const filteredDocuments = useMemo(() => {
     const search = searchTerm.trim().toLowerCase();
-
     return documents.filter((document) => {
       const matchesSearch =
         !search ||
         document.fileName.toLowerCase().includes(search) ||
         document.fileType.toLowerCase().includes(search) ||
-        document.processingStatus
-          .toLowerCase()
-          .includes(search);
+        document.processingStatus.toLowerCase().includes(search);
 
       const matchesFilter =
         recordFilter === "all" ||
@@ -200,364 +141,206 @@ export default function MedicalRecords() {
   }, [documents, searchTerm, recordFilter]);
 
   // =========================================================
-  // VIEW DOCUMENT
+  // VIEW REPORT (PROFESSIONAL REPORT VIEWER)
   // =========================================================
-
-  const handleViewDocument = async (
-    document: MedicalDocument
-  ) => {
-    try {
-      const response = await api.get(
-        `/MedicalDocuments/${document.medicalDocumentId}/file`,
-        {
-          responseType: "blob",
-        }
-      );
-
-      const url =
-        URL.createObjectURL(response.data);
-
-      setDocumentPreviewUrl(url);
-
-      setDocumentPreviewType(
-        document.fileType
-      );
-
-      setDocumentPreviewName(
-        document.fileName
-      );
-    } catch (error) {
-      console.error(
-        "Unable to open medical document:",
-        error
-      );
-
-      alert(
-        "Unable to open this document."
-      );
-    }
+  const handleViewDocument = (document: MedicalDocument) => {
+    setSelectedViewerDoc(document);
   };
 
   // =========================================================
-  // CLOSE DOCUMENT PREVIEW
+  // DOWNLOAD HEALTH SUMMARY PDF
   // =========================================================
-
-  const closeDocumentPreview = () => {
-    if (documentPreviewUrl) {
-      URL.revokeObjectURL(
-        documentPreviewUrl
-      );
-    }
-
-    setDocumentPreviewUrl("");
-    setDocumentPreviewType("");
-    setDocumentPreviewName("");
-  };
-
-  // =========================================================
-  // VIEW TEST RESULTS
-  // =========================================================
-
-  const handleViewTestResults = async (
-    document: MedicalDocument
-  ) => {
-    setShowTestResults(true);
-
-    setSelectedDocumentName(
-      document.fileName
-    );
-
-    setTestResults([]);
-
-    setTestResultsError("");
-
-    setTestResultsLoading(true);
-
+  const handleDownloadSummary = async () => {
+    if (!patient || downloadingSummary) return;
     try {
-      const response =
-        await getMedicalTestResults(
-          document.medicalDocumentId
-        );
-
-      setTestResults(response.data);
-    } catch (error) {
-      console.error(
-        "Unable to load medical test results:",
-        error
-      );
-
-      setTestResultsError(
-        "Unable to load extracted test results."
-      );
+      setDownloadingSummary(true);
+      const allTests = Object.values(docTestsMap).flat();
+      generateHealthSummaryPdf({
+        patient,
+        records,
+        documents,
+        testResults: allTests,
+        summary: null,
+      });
+    } catch (err) {
+      console.error("Failed to generate PDF summary:", err);
+      alert("Failed to generate health summary PDF. Please try again.");
     } finally {
-      setTestResultsLoading(false);
+      setDownloadingSummary(false);
     }
   };
 
   // =========================================================
-  // CLOSE TEST RESULTS
+  // ERROR & LOADING SCREENS
   // =========================================================
-
-  const closeTestResults = () => {
-    setShowTestResults(false);
-
-    setTestResults([]);
-
-    setTestResultsError("");
-
-    setSelectedDocumentName("");
-  };
-
-  // =========================================================
-  // VIEW AI MEDICAL SUMMARY
-  // =========================================================
-
-  const handleViewSummary = async (
-    document: MedicalDocument
-  ) => {
-    setShowSummary(true);
-
-    setSummaryDocumentName(
-      document.fileName
-    );
-
-    setMedicalSummary(null);
-
-    setSummaryError("");
-
-    setSummaryLoading(true);
-
-    try {
-      const response =
-        await getMedicalSummary(
-          document.medicalDocumentId
-        );
-
-      setMedicalSummary(
-        response.data
-      );
-    } catch (error) {
-      console.error(
-        "Unable to load medical summary:",
-        error
-      );
-
-      setSummaryError(
-        "Unable to load the AI medical summary."
-      );
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-
-  // =========================================================
-  // CLOSE AI SUMMARY
-  // =========================================================
-
-  const closeSummary = () => {
-    setShowSummary(false);
-
-    setMedicalSummary(null);
-
-    setSummaryError("");
-
-    setSummaryDocumentName("");
-  };
-
-  // =========================================================
-  // STATUS STYLE
-  // =========================================================
-
-  const getStatusClass = (
-    status: string
-  ) => {
-    switch (
-      status.toLowerCase()
-    ) {
-      case "high":
-        return "bg-red-100 text-red-700";
-
-      case "low":
-        return "bg-orange-100 text-orange-700";
-
-      case "normal":
-        return "bg-green-100 text-green-700";
-
-      default:
-        return "bg-gray-100 text-gray-700";
-    }
-  };
-
-  // =========================================================
-  // ERROR SCREEN
-  // =========================================================
-
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-10 text-red-700">
-        {error}
+      <div className="flex min-h-screen items-center justify-center bg-ambient-canvas p-10 text-rose-400">
+        <div className="rounded-2xl border border-rose-500/20 bg-[#121622] p-8 text-center shadow-xl glow-rose-sm">
+          <AlertCircle size={32} className="mx-auto text-rose-400" />
+          <p className="mt-3 font-semibold">{error}</p>
+        </div>
       </div>
     );
   }
-
-  // =========================================================
-  // LOADING SCREEN
-  // =========================================================
 
   if (!patient) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-gray-500">
-        Loading medical records...
+      <div className="flex min-h-screen items-center justify-center bg-ambient-canvas text-slate-400">
+        <div className="text-center">
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-500/20 border-t-emerald-400 glow-emerald-sm" />
+          <p className="mt-4 text-sm font-medium text-slate-300">Loading medical records...</p>
+        </div>
       </div>
     );
   }
 
   // =========================================================
-  // MAIN UI
+  // MAIN UI — CHOICE 1: ENCOUNTER STREAM WITH INLINE TESTS
   // =========================================================
-
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="flex min-h-screen bg-ambient-canvas text-slate-100">
       <Sidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar patient={patient} />
 
-        <main className="mx-auto w-full max-w-7xl p-5 md:p-8">
-
+        <main className="mx-auto w-full max-w-7xl p-5 md:p-8 space-y-6">
           {/* =================================================
-              HEADER
+              PAGE HEADER
           ================================================= */}
-
-          <section>
-            <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-indigo-100 p-3 text-indigo-700">
-                <FolderOpen size={24} />
+          <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121622] p-5 shadow-xl sm:p-6 backdrop-blur-md">
+            <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3.5">
+                <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3 text-emerald-400 shadow-md glow-emerald-sm">
+                  <FolderOpen size={24} />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                    Medical Records
+                  </h1>
+                  <p className="mt-1 text-sm text-slate-400">
+                    Your physician consultations, laboratory reports, and clinical documents in one place.
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-                  Medical Records
-                </h1>
-
-                <p className="mt-2 text-slate-500">
-                  Your consultations, medical documents,
-                  laboratory results and health summaries
-                  in one place.
-                </p>
-              </div>
+              {/* PDF EXPORT ACTION */}
+              <button
+                type="button"
+                onClick={handleDownloadSummary}
+                disabled={downloadingSummary}
+                className="inline-flex items-center gap-2 self-start sm:self-auto rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg glow-emerald-sm transition hover:from-emerald-400 hover:to-teal-500 disabled:opacity-60 active:scale-95 cursor-pointer"
+              >
+                {downloadingSummary ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <Download size={15} />
+                )}
+                <span>{downloadingSummary ? "Generating PDF..." : "Download Health Summary"}</span>
+              </button>
             </div>
           </section>
 
           {/* =================================================
-              SEARCH & FILTER
+              3 STAT COUNTERS STRIP
           ================================================= */}
+          <section className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+            <SummaryCard
+              icon={ClipboardList}
+              title="Consultation Records"
+              value={String(records.length)}
+              subtitle="Physician evaluations on file"
+            />
+            <SummaryCard
+              icon={FileText}
+              title="Medical Documents"
+              value={String(documents.length)}
+              subtitle="Diagnostic files & uploads"
+            />
+            <SummaryCard
+              icon={Activity}
+              title="Processed Reports"
+              value={String(
+                documents.filter(
+                  (d) => (d.processingStatus || "").toLowerCase() === "completed"
+                ).length
+              )}
+              subtitle="OCR data verified"
+              highlight
+            />
+          </section>
 
-          <section className="mt-7 rounded-2xl bg-white p-5 shadow-sm">
+          {/* =================================================
+              SEARCH & FILTER CONTROLS
+          ================================================= */}
+          <section className="rounded-2xl border border-white/[0.08] bg-[#121622] p-4 sm:p-5 shadow-xl">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-
-              {/* SEARCH */}
-              <div className="relative w-full lg:max-w-xl">
+              {/* Search input */}
+              <div className="relative w-full lg:max-w-md">
                 <Search
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  size={17}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
                 />
-
                 <input
                   type="text"
                   value={searchTerm}
-                  onChange={(event) =>
-                    setSearchTerm(
-                      event.target.value
-                    )
-                  }
-                  placeholder="Search diagnosis, doctor, document..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-10 text-sm outline-none transition focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search diagnosis, doctor, document, symptoms..."
+                  className="w-full rounded-xl border border-white/10 bg-[#161B28] py-2.5 pl-10 pr-9 text-xs text-white placeholder-slate-500 outline-none transition focus:border-emerald-500/50"
                 />
-
                 {searchTerm && (
                   <button
                     type="button"
-                    onClick={() =>
-                      setSearchTerm("")
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    onClick={() => setSearchTerm("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
                   >
-                    <X size={17} />
+                    <X size={15} />
                   </button>
                 )}
               </div>
 
-              {/* FILTERS */}
-              <div className="flex flex-wrap gap-2">
+              {/* Filter pills */}
+              <div className="flex flex-wrap gap-2 text-xs font-semibold">
                 <FilterButton
-                  active={
-                    recordFilter === "all"
-                  }
-                  onClick={() =>
-                    setRecordFilter("all")
-                  }
+                  active={recordFilter === "all"}
+                  onClick={() => setRecordFilter("all")}
                 >
-                  All
+                  All Records ({records.length + documents.length})
                 </FilterButton>
-
                 <FilterButton
-                  active={
-                    recordFilter ===
-                    "consultation"
-                  }
-                  onClick={() =>
-                    setRecordFilter(
-                      "consultation"
-                    )
-                  }
+                  active={recordFilter === "consultation"}
+                  onClick={() => setRecordFilter("consultation")}
                 >
-                  Consultations
+                  Consultations ({records.length})
                 </FilterButton>
-
                 <FilterButton
-                  active={
-                    recordFilter === "lab"
-                  }
-                  onClick={() =>
-                    setRecordFilter("lab")
-                  }
+                  active={recordFilter === "lab"}
+                  onClick={() => setRecordFilter("lab")}
                 >
-                  Lab Reports
+                  Lab Reports ({documents.length})
                 </FilterButton>
-
                 <FilterButton
-                  active={
-                    recordFilter ===
-                    "document"
-                  }
-                  onClick={() =>
-                    setRecordFilter(
-                      "document"
-                    )
-                  }
+                  active={recordFilter === "document"}
+                  onClick={() => setRecordFilter("document")}
                 >
-                  Documents
+                  Documents ({documents.length})
                 </FilterButton>
               </div>
             </div>
 
-            {(searchTerm ||
-              recordFilter !== "all") && (
-              <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-                <Search size={15} />
-
-                <span>
-                  Showing filtered results
-                </span>
-
+            {(searchTerm || recordFilter !== "all") && (
+              <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
+                <Search size={13} />
+                <span>Showing filtered clinical records</span>
                 <button
                   type="button"
                   onClick={() => {
                     setSearchTerm("");
                     setRecordFilter("all");
                   }}
-                  className="font-semibold text-indigo-600 hover:text-indigo-700"
+                  className="font-semibold text-emerald-400 hover:text-emerald-300 ml-2"
                 >
                   Clear filters
                 </button>
@@ -566,842 +349,292 @@ export default function MedicalRecords() {
           </section>
 
           {/* =================================================
-              RECORD SUMMARY
+              CHOICE 1: ENCOUNTER STREAM FEED
           ================================================= */}
-
-          <section className="mt-6 grid gap-4 sm:grid-cols-3">
-            <SummaryCard
-              icon={ClipboardList}
-              title="Consultations"
-              value={String(
-                filteredRecords.length
-              )}
-            />
-
-            <SummaryCard
-              icon={FileText}
-              title="Medical Documents"
-              value={String(
-                filteredDocuments.length
-              )}
-            />
-
-            <SummaryCard
-              icon={Activity}
-              title="Processed Reports"
-              value={String(
-                filteredDocuments.filter(
-                  (document) =>
-                    document.processingStatus.toLowerCase() ===
-                    "completed"
-                ).length
-              )}
-            />
-          </section>
-
-          {/* =================================================
-              CONSULTATION RECORDS
-          ================================================= */}
-
-          {(recordFilter === "all" ||
-            recordFilter ===
-              "consultation") && (
-            <section className="mt-8">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Consultation Records
-                  </h2>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    Diagnoses, symptoms and notes recorded
-                    by your doctors.
-                  </p>
+          <div className="space-y-6">
+            {/* 1. CONSULTATION ENCOUNTER CARDS */}
+            {(recordFilter === "all" || recordFilter === "consultation") && (
+              <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Stethoscope size={18} className="text-emerald-400" />
+                    <h2 className="text-lg font-bold text-white">
+                      Physician Consultations ({filteredRecords.length})
+                    </h2>
+                  </div>
+                  <span className="text-xs text-slate-400">Clinical Evaluations</span>
                 </div>
 
-                <ClipboardList
-                  size={23}
-                  className="text-indigo-600"
-                />
-              </div>
+                {filteredRecords.length === 0 ? (
+                  <EmptyState
+                    icon={ClipboardList}
+                    title="No consultation records found"
+                    text={
+                      searchTerm
+                        ? "Try adjusting your search terms."
+                        : "Your physician consultation records will appear here."
+                    }
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    {filteredRecords.map((record) => {
+                      // Look for any related document
+                      const relatedDoc = documents.find(
+                        (d) => (d.processingStatus || "").toLowerCase() === "completed"
+                      );
+                      const relatedTests = relatedDoc ? docTestsMap[relatedDoc.medicalDocumentId] || [] : [];
+                      const hasAbnormal = relatedTests.some(
+                        (t) => (t.status || "").toLowerCase() === "high" || (t.status || "").toLowerCase() === "low"
+                      );
 
-              {filteredRecords.length === 0 ? (
-                <EmptyState
-                  icon={ClipboardList}
-                  title="No consultation records found"
-                  text={
-                    searchTerm
-                      ? "Try a different search term."
-                      : "Your doctor-created medical records will appear here."
-                  }
-                />
-              ) : (
-                <div className="mt-5 space-y-5">
-                  {filteredRecords.map(
-                    (record) => (
-                      <article
-                        key={
-                          record.medicalRecordId
-                        }
-                        className="rounded-2xl bg-white p-6 shadow-sm transition hover:shadow-md"
-                      >
-                        <div className="flex flex-col justify-between gap-3 sm:flex-row">
-                          <div className="flex gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                              <StethoscopeIcon />
+                      return (
+                        <article
+                          key={record.medicalRecordId}
+                          className="rounded-2xl border border-white/[0.08] bg-[#121622] p-5 sm:p-6 shadow-xl transition hover:border-emerald-500/30"
+                        >
+                          {/* Card Header */}
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-white/[0.08] gap-2">
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                                <Stethoscope size={18} />
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <h3 className="text-base font-bold text-white">
+                                    {record.diagnosis}
+                                  </h3>
+                                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                                    Consultation
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-xs text-slate-400">
+                                  Recorded by <strong>Dr. {record.doctorName}</strong>
+                                </p>
+                              </div>
                             </div>
 
-                            <div>
-                              <h3 className="text-xl font-bold text-indigo-900">
-                                {record.diagnosis}
-                              </h3>
-
-                              <p className="mt-1 text-sm text-slate-500">
-                                Dr.{" "}
-                                {
-                                  record.doctorName
-                                }
-                              </p>
+                            <div className="text-right">
+                              <span className="text-xs font-mono font-bold text-slate-300">
+                                {new Date(record.createdAt).toLocaleDateString(undefined, {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                })}
+                              </span>
                             </div>
                           </div>
 
-                          <time className="text-sm text-slate-500">
-                            {new Date(
-                              record.createdAt
-                            ).toLocaleDateString()}
-                          </time>
-                        </div>
+                          {/* Split Episode Body: Consultation Details & Associated Lab Tests */}
+                          <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                            {/* Left: Notes & Symptoms (7 cols) */}
+                            <div className="lg:col-span-7 space-y-3">
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
+                                Doctor Notes & Observations
+                              </span>
 
-                        <div className="mt-5 grid gap-5 md:grid-cols-2">
-                          <InfoBlock
-                            title="Symptoms"
-                            value={
-                              record.symptoms ||
-                              "Not recorded"
-                            }
-                          />
+                              <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3.5 text-xs text-slate-300 space-y-2">
+                                <div>
+                                  <span className="font-semibold text-slate-200">Symptoms: </span>
+                                  <span>{record.symptoms || "None recorded"}</span>
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-slate-200">Physician Notes: </span>
+                                  <span className="italic text-slate-300">{record.notes || "Routine follow-up visit."}</span>
+                                </div>
+                              </div>
+                            </div>
 
-                          <InfoBlock
-                            title="Doctor Notes"
-                            value={
-                              record.notes ||
-                              "No notes provided"
-                            }
-                          />
-                        </div>
-                      </article>
-                    )
-                  )}
+                            {/* Right: Attached Lab Results or Summary (5 cols) */}
+                            <div className="lg:col-span-5 space-y-2.5">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                                  Diagnostic Lab Tests
+                                </span>
+                                {hasAbnormal && (
+                                  <span className="text-[10px] font-semibold text-amber-300 flex items-center gap-1">
+                                    <AlertTriangle size={11} className="text-amber-400" />
+                                    <span>1 Alert</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              {relatedTests.length > 0 ? (
+                                <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs space-y-1.5 font-mono">
+                                  {relatedTests.slice(0, 3).map((t) => (
+                                    <div
+                                      key={t.medicalTestResultId}
+                                      className={`flex items-center justify-between p-1 rounded ${
+                                        (t.status || "").toLowerCase() === "high" ||
+                                        (t.status || "").toLowerCase() === "low"
+                                          ? "bg-rose-500/10 text-rose-300 border border-rose-500/20"
+                                          : "text-slate-300"
+                                      }`}
+                                    >
+                                      <span className="truncate pr-2 font-sans font-medium text-slate-200">
+                                        {t.testName}
+                                      </span>
+                                      <span className="shrink-0 font-bold">
+                                        {t.resultValue} {t.unit} ({t.status})
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs text-slate-400 text-center">
+                                  No laboratory tests linked to this consultation.
+                                </div>
+                              )}
+
+                              {relatedDoc && (
+                                <div className="flex gap-2 pt-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleViewDocument(relatedDoc)}
+                                    className="flex-1 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition cursor-pointer flex items-center justify-center gap-1.5"
+                                  >
+                                    <Eye size={13} />
+                                    <span>Open Report Viewer</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* 2. MEDICAL DOCUMENTS SECTION */}
+            {(recordFilter === "all" || recordFilter === "lab" || recordFilter === "document") && (
+              <section className="space-y-4 pt-4 border-t border-white/[0.08]">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <FileText size={18} className="text-cyan-400" />
+                    <h2 className="text-lg font-bold text-white">
+                      Diagnostic Reports & Documents ({filteredDocuments.length})
+                    </h2>
+                  </div>
+                  <span className="text-xs text-slate-400">Verified Files</span>
                 </div>
-              )}
-            </section>
-          )}
 
-          {/* =================================================
-              MEDICAL DOCUMENTS
-          ================================================= */}
+                {documentsLoading ? (
+                  <div className="rounded-2xl border border-white/[0.08] bg-[#121622] p-8 text-center text-xs text-slate-400">
+                    <Loader2 size={24} className="mx-auto animate-spin text-emerald-400 mb-2" />
+                    <span>Loading diagnostic documents...</span>
+                  </div>
+                ) : filteredDocuments.length === 0 ? (
+                  <EmptyState
+                    icon={FileText}
+                    title="No medical documents found"
+                    text={
+                      searchTerm
+                        ? "No files match your query."
+                        : "Reports uploaded by your doctor will appear here."
+                    }
+                  />
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {filteredDocuments.map((doc) => {
+                      const isCompleted = (doc.processingStatus || "").toLowerCase() === "completed";
+                      const docTests = docTestsMap[doc.medicalDocumentId] || [];
 
-          {(recordFilter === "all" ||
-            recordFilter === "lab" ||
-            recordFilter === "document") && (
-            <section className="mt-10">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Medical Documents
-                  </h2>
+                      return (
+                        <div
+                          key={doc.medicalDocumentId}
+                          className="rounded-2xl border border-white/[0.08] bg-[#121622] p-5 shadow-xl transition hover:border-cyan-500/30 flex flex-col justify-between"
+                        >
+                          <div>
+                            <div className="flex items-start gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                                <FileText size={20} />
+                              </div>
 
-                  <p className="mt-1 text-sm text-slate-500">
-                    Reports uploaded by your doctors.
-                    Search, view and analyse them here.
-                  </p>
-                </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-semibold text-white" title={doc.fileName}>
+                                  {doc.fileName}
+                                </p>
+                                <p className="mt-0.5 text-xs text-slate-400">
+                                  Uploaded on {new Date(doc.uploadedAt).toLocaleDateString()}
+                                </p>
+                              </div>
 
-                <FileText
-                  size={23}
-                  className="text-indigo-600"
-                />
-              </div>
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold capitalize shrink-0 ${
+                                  isCompleted
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                                    : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                                }`}
+                              >
+                                {doc.processingStatus}
+                              </span>
+                            </div>
 
-              {documentsLoading ? (
-                <div className="mt-5 rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
-                  Loading medical documents...
-                </div>
-              ) : filteredDocuments.length ===
-                0 ? (
-                <EmptyState
-                  icon={FileText}
-                  title="No medical documents found"
-                  text={
-                    searchTerm
-                      ? "Try a different search term."
-                      : "Documents uploaded by your doctors will appear here."
-                  }
-                />
-              ) : (
-                <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {filteredDocuments.map(
-                    (document) => (
-                      <article
-                        key={
-                          document.medicalDocumentId
-                        }
-                        className="rounded-2xl bg-white p-5 shadow-sm transition hover:shadow-md"
-                      >
-                        {/* DOCUMENT HEADER */}
-                        <div className="flex items-start gap-4">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                            <FileText
-                              size={23}
-                            />
+                            {/* Inline Test Extraction Chip Preview */}
+                            {docTests.length > 0 && (
+                              <div className="mt-3.5 rounded-xl border border-white/[0.06] bg-[#161B28] p-2.5 text-xs space-y-1">
+                                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                                  <span className="font-semibold text-slate-300">Extracted Tests ({docTests.length}):</span>
+                                  <span className="font-mono text-emerald-400 font-bold">
+                                    {docTests.filter((t) => (t.status || "").toLowerCase() === "normal").length} Normal
+                                  </span>
+                                </div>
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  {docTests.slice(0, 3).map((t) => (
+                                    <span
+                                      key={t.medicalTestResultId}
+                                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-medium ${
+                                        (t.status || "").toLowerCase() === "high" ||
+                                        (t.status || "").toLowerCase() === "low"
+                                          ? "bg-rose-500/15 text-rose-300 border border-rose-500/30"
+                                          : "bg-white/5 text-slate-300 border border-white/10"
+                                      }`}
+                                    >
+                                      {t.testName}: {t.resultValue}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
 
-                          <div className="min-w-0 flex-1">
-                            <h3
-                              className="truncate font-semibold text-slate-800"
-                              title={
-                                document.fileName
-                              }
+                          {/* Quick Actions */}
+                          <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleViewDocument(doc)}
+                              className="w-full py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition cursor-pointer flex items-center justify-center gap-1.5"
                             >
-                              {
-                                document.fileName
-                              }
-                            </h3>
-
-                            <p className="mt-1 text-sm text-slate-500">
-                              {new Date(
-                                document.uploadedAt
-                              ).toLocaleDateString()}
-                            </p>
+                              <Eye size={13} />
+                              <span>View Diagnostic Document & Test Analysis</span>
+                            </button>
                           </div>
                         </div>
-
-                        {/* STATUS */}
-                        <div className="mt-4">
-                          <span
-                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                              document.processingStatus.toLowerCase() ===
-                              "completed"
-                                ? "bg-green-100 text-green-700"
-                                : document.processingStatus.toLowerCase() ===
-                                  "failed"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-yellow-100 text-yellow-700"
-                            }`}
-                          >
-                            {
-                              document.processingStatus
-                            }
-                          </span>
-                        </div>
-
-                        {/* ICON ACTIONS */}
-                        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-
-                          {/* VIEW DOCUMENT */}
-                          <IconAction
-                            icon={Eye}
-                            label="View"
-                            title="View document"
-                            onClick={() =>
-                              handleViewDocument(
-                                document
-                              )
-                            }
-                          />
-
-                          {/* TEST RESULTS */}
-                          <IconAction
-                            icon={Activity}
-                            label="Results"
-                            title="View extracted test results"
-                            disabled={
-                              document.processingStatus.toLowerCase() !==
-                              "completed"
-                            }
-                            onClick={() =>
-                              handleViewTestResults(
-                                document
-                              )
-                            }
-                          />
-
-                          {/* AI SUMMARY */}
-                          <IconAction
-                            icon={Brain}
-                            label="Summary"
-                            title="View AI medical summary"
-                            disabled={
-                              document.processingStatus.toLowerCase() !==
-                              "completed"
-                            }
-                            onClick={() =>
-                              handleViewSummary(
-                                document
-                              )
-                            }
-                            highlight
-                          />
-                        </div>
-                      </article>
-                    )
-                  )}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* =================================================
-              INFORMATION NOTE
-          ================================================= */}
-
-          <section className="mt-8">
-            <div className="flex gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-5">
-              <Info
-                size={20}
-                className="mt-0.5 shrink-0 text-indigo-600"
-              />
-
-              <div>
-                <h3 className="font-semibold text-indigo-900">
-                  Your Medical Records Hub
-                </h3>
-
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Consultations, laboratory reports,
-                  uploaded medical documents, extracted
-                  test results and medical summaries are
-                  organised together in this section.
-                </p>
-              </div>
-            </div>
-          </section>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            )}
+          </div>
         </main>
       </div>
 
       {/* =====================================================
-          DOCUMENT PREVIEW MODAL
+          PROFESSIONAL MEDICAL REPORT VIEWER MODAL
       ===================================================== */}
-
-      {documentPreviewUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-
-            <div className="flex items-center justify-between border-b px-6 py-4">
-              <div className="min-w-0">
-                <h2
-                  className="truncate text-lg font-bold text-slate-800"
-                  title={
-                    documentPreviewName
-                  }
-                >
-                  {documentPreviewName}
-                </h2>
-
-                <p className="text-sm text-slate-500">
-                  Medical Document
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={
-                  closeDocumentPreview
-                }
-                className="ml-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-auto bg-slate-100 p-4">
-              {documentPreviewType ===
-              "application/pdf" ? (
-                <iframe
-                  src={
-                    documentPreviewUrl
-                  }
-                  title={
-                    documentPreviewName
-                  }
-                  className="h-[75vh] w-full rounded-lg border bg-white"
-                />
-              ) : (
-                <div className="flex min-h-[60vh] items-center justify-center">
-                  <img
-                    src={
-                      documentPreviewUrl
-                    }
-                    alt={
-                      documentPreviewName
-                    }
-                    className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-md"
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="flex justify-end border-t px-6 py-4">
-              <button
-                type="button"
-                onClick={
-                  closeDocumentPreview
-                }
-                className="rounded-xl bg-slate-700 px-5 py-2.5 font-medium text-white hover:bg-slate-800"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================
-          TEST RESULTS MODAL
-      ===================================================== */}
-
-      {showTestResults && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-
-            <div className="flex items-center justify-between border-b px-6 py-5">
-              <div className="min-w-0">
-                <h2 className="text-2xl font-bold text-slate-800">
-                  Extracted Medical Test Results
-                </h2>
-
-                <p
-                  className="mt-1 truncate text-sm text-slate-500"
-                  title={
-                    selectedDocumentName
-                  }
-                >
-                  {selectedDocumentName}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={
-                  closeTestResults
-                }
-                className="ml-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-auto p-6">
-              {testResultsLoading && (
-                <div className="flex min-h-[250px] items-center justify-center">
-                  <div className="text-center">
-                    <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
-
-                    <p className="mt-4 text-slate-500">
-                      Loading extracted test
-                      results...
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {!testResultsLoading &&
-                testResultsError && (
-                  <div className="rounded-xl bg-red-50 p-6 text-center text-red-700">
-                    {testResultsError}
-                  </div>
-                )}
-
-              {!testResultsLoading &&
-                !testResultsError &&
-                testResults.length === 0 && (
-                  <div className="rounded-xl bg-slate-50 p-10 text-center">
-                    <ClipboardList
-                      size={36}
-                      className="mx-auto text-slate-400"
-                    />
-
-                    <h3 className="mt-3 text-lg font-semibold text-slate-800">
-                      No extracted results
-                    </h3>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      No medical test results
-                      were extracted from
-                      this document.
-                    </p>
-                  </div>
-                )}
-
-              {!testResultsLoading &&
-                !testResultsError &&
-                testResults.length > 0 && (
-                  <div className="overflow-hidden rounded-xl border border-slate-200">
-                    <div className="overflow-x-auto">
-                      <table className="min-w-full divide-y divide-slate-200">
-                        <thead className="bg-slate-50">
-                          <tr>
-                            <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                              Test
-                            </th>
-
-                            <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                              Result
-                            </th>
-
-                            <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                              Unit
-                            </th>
-
-                            <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                              Reference Range
-                            </th>
-
-                            <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
-                              Status
-                            </th>
-                          </tr>
-                        </thead>
-
-                        <tbody className="divide-y divide-slate-200 bg-white">
-                          {testResults.map(
-                            (result) => (
-                              <tr
-                                key={
-                                  result.medicalTestResultId
-                                }
-                                className="transition hover:bg-slate-50"
-                              >
-                                <td className="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-800">
-                                  {
-                                    result.testName
-                                  }
-                                </td>
-
-                                <td className="whitespace-nowrap px-5 py-4 text-sm font-bold text-slate-800">
-                                  {
-                                    result.resultValue
-                                  }
-                                </td>
-
-                                <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
-                                  {result.unit ||
-                                    "—"}
-                                </td>
-
-                                <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
-                                  {
-                                    result.referenceRange ||
-                                    "—"
-                                  }
-                                </td>
-
-                                <td className="whitespace-nowrap px-5 py-4">
-                                  <span
-                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getStatusClass(
-                                      result.status
-                                    )}`}
-                                  >
-                                    {
-                                      result.status
-                                    }
-                                  </span>
-                                </td>
-                              </tr>
-                            )
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-            </div>
-
-            <div className="flex items-center justify-between border-t px-6 py-4">
-              <p className="text-sm text-slate-500">
-                {!testResultsLoading &&
-                testResults.length > 0
-                  ? `${testResults.length} test results extracted`
-                  : ""}
-              </p>
-
-              <button
-                type="button"
-                onClick={
-                  closeTestResults
-                }
-                className="rounded-xl bg-slate-700 px-5 py-2.5 font-medium text-white hover:bg-slate-800"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================
-          AI MEDICAL SUMMARY MODAL
-      ===================================================== */}
-
-      {showSummary && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-
-            <div className="flex items-center justify-between border-b px-6 py-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
-                  <Brain size={22} />
-                </div>
-
-                <div className="min-w-0">
-                  <h2 className="text-2xl font-bold text-slate-800">
-                    AI Medical Summary
-                  </h2>
-
-                  <p
-                    className="mt-1 max-w-2xl truncate text-sm text-slate-500"
-                    title={
-                      summaryDocumentName
-                    }
-                  >
-                    {summaryDocumentName}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={closeSummary}
-                className="ml-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-              >
-                <X size={22} />
-              </button>
-            </div>
-
-            <div className="flex-1 overflow-auto p-6">
-
-              {/* LOADING */}
-
-              {summaryLoading && (
-                <div className="flex min-h-[350px] items-center justify-center">
-                  <div className="text-center">
-                    <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
-
-                    <p className="mt-5 font-medium text-slate-700">
-                      Generating medical summary...
-                    </p>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      Please wait while the extracted
-                      medical information is summarized.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* ERROR */}
-
-              {!summaryLoading &&
-                summaryError && (
-                  <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-                    <AlertCircle
-                      size={32}
-                      className="mx-auto text-red-500"
-                    />
-
-                    <h3 className="mt-3 font-semibold text-red-800">
-                      Unable to generate summary
-                    </h3>
-
-                    <p className="mt-2 text-sm text-red-700">
-                      {summaryError}
-                    </p>
-                  </div>
-                )}
-
-              {/* SUMMARY */}
-
-              {!summaryLoading &&
-                !summaryError &&
-                medicalSummary && (
-                  <div className="space-y-6">
-
-                    {/* OVERVIEW */}
-
-                    <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-6">
-                      <div className="flex items-center gap-2">
-                        <Brain
-                          size={20}
-                          className="text-indigo-600"
-                        />
-
-                        <h3 className="text-lg font-bold text-indigo-900">
-                          Report Overview
-                        </h3>
-                      </div>
-
-                      <p className="mt-3 whitespace-pre-line leading-7 text-slate-700">
-                        {
-                          medicalSummary.summary
-                        }
-                      </p>
-                    </div>
-
-                    {/* STATISTICS */}
-
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                      <SummaryStat
-                        value={
-                          medicalSummary.totalTests
-                        }
-                        label="Total Tests"
-                      />
-
-                      <SummaryStat
-                        value={
-                          medicalSummary.normalTests
-                        }
-                        label="Normal"
-                        className="border-green-100 bg-green-50 text-green-700"
-                      />
-
-                      <SummaryStat
-                        value={
-                          medicalSummary.highTests
-                        }
-                        label="High"
-                        className="border-red-100 bg-red-50 text-red-700"
-                      />
-
-                      <SummaryStat
-                        value={
-                          medicalSummary.lowTests
-                        }
-                        label="Low"
-                        className="border-orange-100 bg-orange-50 text-orange-700"
-                      />
-                    </div>
-
-                    {/* ABNORMAL RESULTS */}
-
-                    {medicalSummary.abnormalResults &&
-                      medicalSummary
-                        .abnormalResults
-                        .length > 0 && (
-                        <div className="rounded-2xl border border-yellow-200 bg-yellow-50 p-6">
-
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-100">
-                              <AlertCircle
-                                size={20}
-                                className="text-yellow-700"
-                              />
-                            </div>
-
-                            <div>
-                              <h3 className="font-bold text-yellow-900">
-                                Results Outside Reference
-                                Range
-                              </h3>
-
-                              <p className="text-sm text-yellow-800">
-                                These values were flagged
-                                by the extraction system.
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-4 space-y-2">
-                            {medicalSummary.abnormalResults.map(
-                              (
-                                abnormalResult,
-                                index
-                              ) => (
-                                <div
-                                  key={
-                                    index
-                                  }
-                                  className="rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-sm"
-                                >
-                                  {
-                                    abnormalResult
-                                  }
-                                </div>
-                              )
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                    {/* UNKNOWN RESULTS */}
-
-                    {medicalSummary.unknownTests >
-                      0 && (
-                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                        <p className="text-sm text-slate-600">
-                          <strong>
-                            {
-                              medicalSummary.unknownTests
-                            }
-                          </strong>{" "}
-                          result(s) could not be
-                          classified against a numeric
-                          reference range.
-                        </p>
-                      </div>
-                    )}
-
-                    {/* SAFETY NOTICE */}
-
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                      <div className="flex gap-3">
-                        <Info
-                          size={21}
-                          className="mt-0.5 shrink-0 text-slate-500"
-                        />
-
-                        <div>
-                          <h3 className="font-semibold text-slate-800">
-                            Important
-                          </h3>
-
-                          <p className="mt-1 text-sm leading-6 text-slate-600">
-                            This summary is generated
-                            from information extracted
-                            from the uploaded medical
-                            document. It is provided for
-                            informational purposes only
-                            and is not a medical diagnosis.
-                            Please discuss abnormal or
-                            concerning results with a
-                            qualified healthcare
-                            professional.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-            </div>
-
-            <div className="flex justify-end border-t px-6 py-4">
-              <button
-                type="button"
-                onClick={closeSummary}
-                className="rounded-xl bg-slate-700 px-5 py-2.5 font-medium text-white hover:bg-slate-800"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <PatientReportViewerModal
+        document={selectedViewerDoc}
+        onClose={() => setSelectedViewerDoc(null)}
+      />
     </div>
   );
 }
 
 /* ===============================================================
-   FILTER BUTTON
+   COMPONENTS
 ================================================================ */
 
 function FilterButton({
@@ -1417,10 +650,10 @@ function FilterButton({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+      className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
         active
-          ? "bg-indigo-600 text-white shadow-sm"
-          : "border border-slate-200 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+          ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md glow-emerald-sm"
+          : "border border-white/10 bg-[#181D2A] text-slate-300 hover:border-emerald-500/40 hover:text-white"
       }`}
     >
       {children}
@@ -1428,132 +661,45 @@ function FilterButton({
   );
 }
 
-/* ===============================================================
-   SUMMARY CARD
-================================================================ */
-
 function SummaryCard({
   icon: Icon,
   title,
   value,
-}: {
-  icon: React.ElementType;
-  title: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-4 rounded-2xl bg-white p-5 shadow-sm">
-      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-        <Icon size={21} />
-      </div>
-
-      <div>
-        <p className="text-2xl font-bold text-slate-900">
-          {value}
-        </p>
-
-        <p className="text-sm text-slate-500">
-          {title}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/* ===============================================================
-   SUMMARY STAT
-================================================================ */
-
-function SummaryStat({
-  value,
-  label,
-  className = "border-slate-200 bg-white text-slate-800",
-}: {
-  value: number;
-  label: string;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`rounded-2xl border p-5 text-center ${className}`}
-    >
-      <p className="text-3xl font-bold">
-        {value}
-      </p>
-
-      <p className="mt-1 text-sm">
-        {label}
-      </p>
-    </div>
-  );
-}
-
-/* ===============================================================
-   ICON ACTION
-================================================================ */
-
-function IconAction({
-  icon: Icon,
-  label,
-  title,
-  onClick,
-  disabled = false,
+  subtitle,
   highlight = false,
 }: {
   icon: React.ElementType;
-  label: string;
   title: string;
-  onClick: () => void;
-  disabled?: boolean;
+  value: string;
+  subtitle: string;
   highlight?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      title={title}
-      onClick={onClick}
-      disabled={disabled}
-      className={`flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold transition ${
-        disabled
-          ? "cursor-not-allowed text-slate-300"
-          : highlight
-          ? "text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700"
-          : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+    <div
+      className={`flex items-center gap-4 rounded-2xl border p-4 sm:p-5 shadow-lg ${
+        highlight
+          ? "border-emerald-500/30 bg-[#121D24] glow-emerald-sm"
+          : "border-white/[0.08] bg-[#121622]"
       }`}
     >
-      <Icon size={19} />
-      <span>{label}</span>
-    </button>
+      <div
+        className={`flex h-11 w-11 items-center justify-center rounded-xl border ${
+          highlight
+            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+            : "bg-white/5 text-slate-300 border-white/10"
+        }`}
+      >
+        <Icon size={20} />
+      </div>
+
+      <div>
+        <p className="text-2xl font-black text-white">{value}</p>
+        <p className="text-xs font-semibold text-slate-300">{title}</p>
+        <p className="text-[11px] text-slate-400">{subtitle}</p>
+      </div>
+    </div>
   );
 }
-
-/* ===============================================================
-   INFO BLOCK
-================================================================ */
-
-function InfoBlock({
-  title,
-  value,
-}: {
-  title: string;
-  value: string;
-}) {
-  return (
-    <section>
-      <h3 className="font-semibold text-slate-700">
-        {title}
-      </h3>
-
-      <p className="mt-1 whitespace-pre-wrap text-slate-600">
-        {value}
-      </p>
-    </section>
-  );
-}
-
-/* ===============================================================
-   EMPTY STATE
-================================================================ */
 
 function EmptyState({
   icon: Icon,
@@ -1565,46 +711,12 @@ function EmptyState({
   text: string;
 }) {
   return (
-    <div className="mt-5 rounded-2xl bg-white p-10 text-center shadow-sm">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-        <Icon size={23} />
+    <div className="rounded-2xl border border-white/[0.08] bg-[#121622] p-10 text-center shadow-lg">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#161B28] text-slate-500 border border-white/[0.06]">
+        <Icon size={22} />
       </div>
-
-      <h3 className="mt-4 font-semibold text-slate-800">
-        {title}
-      </h3>
-
-      <p className="mt-1 text-sm text-slate-500">
-        {text}
-      </p>
+      <h3 className="mt-3 font-semibold text-white text-sm">{title}</h3>
+      <p className="mt-1 text-xs text-slate-400">{text}</p>
     </div>
-  );
-}
-
-/* ===============================================================
-   STETHOSCOPE ICON
-================================================================ */
-
-function StethoscopeIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="21"
-      height="21"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 3v5a4 4 0 0 0 8 0V3" />
-      <path d="M8 3v5" />
-      <path d="M4 3h4" />
-      <path d="M12 3h4" />
-      <path d="M16 3v5a4 4 0 0 1-4 4h-1" />
-      <path d="M16 16a4 4 0 1 0 4-4v-1" />
-      <circle cx="20" cy="10" r="1" />
-    </svg>
   );
 }

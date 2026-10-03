@@ -26,6 +26,8 @@ namespace SmartPatientHealthRecord.Server.Data
 
         public DbSet<MedicalDocument> MedicalDocuments { get; set; }
         public DbSet<MedicalTestResult> MedicalTestResults { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Appointment> Appointments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
@@ -118,6 +120,34 @@ modelBuilder.Entity<MedicalTestResult>()
         .WithMany(doctor => doctor.UploadedMedicalDocuments)
         .HasForeignKey(document => document.UploadedByDoctorId)
         .OnDelete(DeleteBehavior.Restrict);
+
+    // Notification -> User (Many Notifications -> One User)
+    modelBuilder.Entity<Notification>()
+        .HasOne(n => n.User)
+        .WithMany()
+        .HasForeignKey(n => n.UserId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // Appointment -> Patient (Many Appointments -> One Patient)
+    modelBuilder.Entity<Appointment>()
+        .HasOne(a => a.Patient)
+        .WithMany()
+        .HasForeignKey(a => a.PatientId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Appointment -> Doctor (Many Appointments -> One Doctor)
+    modelBuilder.Entity<Appointment>()
+        .HasOne(a => a.Doctor)
+        .WithMany()
+        .HasForeignKey(a => a.DoctorId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    // Appointment -> MedicalRecord (Optional One-to-One / Many-to-One)
+    modelBuilder.Entity<Appointment>()
+        .HasOne(a => a.MedicalRecord)
+        .WithMany()
+        .HasForeignKey(a => a.MedicalRecordId)
+        .OnDelete(DeleteBehavior.SetNull);
 }
     }
 }

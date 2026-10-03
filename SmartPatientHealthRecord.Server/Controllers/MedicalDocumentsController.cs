@@ -21,6 +21,8 @@ public class MedicalDocumentsController : ControllerBase
         _medicalInformationExtractionService;
     private readonly MedicalSummaryService
     _medicalSummaryService;
+    private readonly NotificationService
+    _notificationService;
 
     public MedicalDocumentsController(
         ApplicationDbContext context,
@@ -28,7 +30,8 @@ public class MedicalDocumentsController : ControllerBase
         OcrService ocrService,
 MedicalInformationExtractionService
     medicalInformationExtractionService,
-MedicalSummaryService medicalSummaryService)
+MedicalSummaryService medicalSummaryService,
+NotificationService notificationService)
     {
         _context = context;
         _environment = environment;
@@ -37,6 +40,8 @@ MedicalSummaryService medicalSummaryService)
             medicalInformationExtractionService;
         _medicalSummaryService =
         medicalSummaryService;
+        _notificationService =
+        notificationService;
     }
 
     // =========================================================
@@ -869,6 +874,21 @@ public async Task<ActionResult<MedicalSummaryDto>>
 
         await _context.SaveChangesAsync();
 
+        // Trigger notification for the patient that doctor uploaded a report
+        var patientForNotify = await _context.Patients
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.PatientId == request.PatientId);
+
+        if (patientForNotify != null)
+        {
+            await _notificationService.CreateNotificationAsync(
+                userId: patientForNotify.UserId,
+                title: "New Medical Report",
+                message: $"Dr. {doctor.FullName} uploaded a new medical report.",
+                type: "MedicalDocument",
+                relatedEntityId: document.MedicalDocumentId);
+        }
+
         // =====================================================
         // RESULT
         // =====================================================
@@ -1121,6 +1141,48 @@ if (!supportedExtensions.Contains(
                 "Completed";
 
             await _context.SaveChangesAsync();
+
+            // Trigger Notifications for Patient:
+            var patientForOcr = await _context.Patients
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.PatientId == document.PatientId);
+
+            if (patientForOcr != null)
+            {
+                // 1. OCR processing completes
+                await _notificationService.CreateNotificationAsync(
+                    userId: patientForOcr.UserId,
+                    title: "Medical Report Processed",
+                    message: "Your medical report has been processed.",
+                    type: "MedicalDocument",
+                    relatedEntityId: document.MedicalDocumentId);
+
+                // 2. Structured test extraction completes
+                if (extractedResults.Count > 0)
+                {
+                    await _notificationService.CreateNotificationAsync(
+                        userId: patientForOcr.UserId,
+                        title: "Laboratory Results Available",
+                        message: "Your laboratory results are now available.",
+                        type: "MedicalDocument",
+                        relatedEntityId: document.MedicalDocumentId);
+
+                    // 3. Abnormal results detected (factual count only, NO clinical diagnosis)
+                    var abnormalCount = extractedResults.Count(r =>
+                        string.Equals(r.Status, "High", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(r.Status, "Low", StringComparison.OrdinalIgnoreCase));
+
+                    if (abnormalCount > 0)
+                    {
+                        await _notificationService.CreateNotificationAsync(
+                            userId: patientForOcr.UserId,
+                            title: "Abnormal Results Detected",
+                            message: $"Your recent laboratory report contains {abnormalCount} result{(abnormalCount > 1 ? "s" : "")} outside the provided reference ranges.",
+                            type: "MedicalDocument",
+                            relatedEntityId: document.MedicalDocumentId);
+                    }
+                }
+            }
 
             // =================================================
             // STEP 8: RETURN DOCUMENT

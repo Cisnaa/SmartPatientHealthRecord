@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartPatientHealthRecord.Server.Data;
 using SmartPatientHealthRecord.Server.DTOs;
 using SmartPatientHealthRecord.Server.Models;
+using SmartPatientHealthRecord.Server.Services;
 using System.Security.Claims;
 
 namespace SmartPatientHealthRecord.Server.Controllers
@@ -14,8 +15,15 @@ namespace SmartPatientHealthRecord.Server.Controllers
     public class MedicalRecordsController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
+        private readonly NotificationService _notificationService;
 
-        public MedicalRecordsController(ApplicationDbContext context) => _context = context;
+        public MedicalRecordsController(
+            ApplicationDbContext context,
+            NotificationService notificationService)
+        {
+            _context = context;
+            _notificationService = notificationService;
+        }
 
         [HttpGet("my")]
         [Authorize(Roles = "Patient")]
@@ -66,8 +74,8 @@ namespace SmartPatientHealthRecord.Server.Controllers
                 .FirstOrDefaultAsync(item => item.UserId == userId);
             if (doctor == null) return Forbid();
 
-            var patientExists = await _context.Patients.AnyAsync(patient => patient.PatientId == request.PatientId);
-            if (!patientExists) return NotFound("Patient was not found.");
+            var patient = await _context.Patients.FirstOrDefaultAsync(p => p.PatientId == request.PatientId);
+            if (patient == null) return NotFound("Patient was not found.");
 
             var record = new MedicalRecord
             {
@@ -81,6 +89,14 @@ namespace SmartPatientHealthRecord.Server.Controllers
 
             _context.MedicalRecords.Add(record);
             await _context.SaveChangesAsync();
+
+            // Trigger notification for the patient
+            await _notificationService.CreateNotificationAsync(
+                userId: patient.UserId,
+                title: "New Consultation Record",
+                message: $"Dr. {doctor.FullName} added a new consultation to your medical record.",
+                type: "MedicalRecord",
+                relatedEntityId: record.MedicalRecordId);
 
             var response = new MedicalRecordDto
             {

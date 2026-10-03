@@ -6,6 +6,8 @@ import {
   FolderOpen,
   MapPin,
   Phone,
+  TrendingUp,
+  Upload,
   User,
 } from "lucide-react";
 import DoctorSidebar from "../components/DoctorSidebar";
@@ -110,13 +112,29 @@ export default function DoctorPatientDetails() {
               </p>
             </div>
 
-            <Link
-              to={`/doctor/medical-records?patientId=${patient.patientId}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-            >
-              <FolderOpen size={18} />
-              View Medical Records
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to={`/doctor/patients/${patient.patientId}/trends`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+              >
+                <TrendingUp size={18} />
+                Health Trends
+              </Link>
+              <Link
+                to={`/doctor/medical-records?patientId=${patient.patientId}`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+              >
+                <FolderOpen size={18} />
+                View Medical Records
+              </Link>
+              <Link
+                to={`/doctor/medical-records?patientId=${patient.patientId}&action=upload`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                <Upload size={18} />
+                Upload Medical Document
+              </Link>
+            </div>
           </section>
 
           {error && (

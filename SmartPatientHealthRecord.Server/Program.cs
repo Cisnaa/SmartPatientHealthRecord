@@ -31,6 +31,7 @@ builder.Services.AddScoped<JwtService>();
 builder.Services.AddScoped<OcrService>();
 builder.Services.AddScoped<MedicalInformationExtractionService>();
 builder.Services.AddScoped<MedicalSummaryService>();
+builder.Services.AddScoped<NotificationService>();
 
 
 // =========================================================

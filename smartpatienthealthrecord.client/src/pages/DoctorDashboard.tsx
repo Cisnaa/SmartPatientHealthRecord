@@ -21,6 +21,10 @@ import {
   type DoctorDashboardData,
   type DoctorProfile,
 } from "../services/doctorService";
+import {
+  appointmentService,
+  type AppointmentItem,
+} from "../services/appointmentService";
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat(undefined, {
@@ -32,16 +36,47 @@ export default function DoctorDashboard() {
   const [dashboard, setDashboard] = useState<DoctorDashboardData | null>(
     null
   );
+  const [appointments, setAppointments] = useState<AppointmentItem[]>([]);
   const [error, setError] = useState("");
 
+  const refreshAppointments = () => {
+    appointmentService
+      .getDoctorAppointments()
+      .then((data) => setAppointments(data))
+      .catch(() => {});
+  };
+
   useEffect(() => {
-    Promise.all([getDoctorProfile(), getDoctorDashboard()])
-      .then(([profile, data]) => {
+    Promise.all([
+      getDoctorProfile(),
+      getDoctorDashboard(),
+      appointmentService.getDoctorAppointments(),
+    ])
+      .then(([profile, data, apps]) => {
         setDoctor(profile.data);
         setDashboard(data.data);
+        setAppointments(apps);
       })
       .catch(() => setError("Unable to load doctor dashboard."));
   }, []);
+
+  const handleAcceptAppointment = async (id: number) => {
+    try {
+      await appointmentService.updateAppointmentStatus(id, "Confirmed");
+      refreshAppointments();
+    } catch {
+      alert("Failed to confirm appointment.");
+    }
+  };
+
+  const handleRejectAppointment = async (id: number) => {
+    try {
+      await appointmentService.updateAppointmentStatus(id, "Rejected");
+      refreshAppointments();
+    } catch {
+      alert("Failed to reject appointment.");
+    }
+  };
 
   if (error) {
     return (
@@ -134,10 +169,22 @@ export default function DoctorDashboard() {
               tone="indigo"
             />
 
-            <NotAvailableCard
-              title="Today's Appointments"
-              detail="Appointment scheduling is not available yet."
+            <RoleStatCard
+              title="Appointments"
+              value={
+                appointments.filter(
+                  (a) => a.status === "Pending" || a.status === "Confirmed"
+                ).length
+              }
+              detail={`${
+                appointments.filter((a) => a.status === "Pending").length
+              } pending request${
+                appointments.filter((a) => a.status === "Pending").length === 1
+                  ? ""
+                  : "s"
+              }`}
               icon={CalendarDays}
+              tone="indigo"
             />
           </section>
 
@@ -186,6 +233,117 @@ export default function DoctorDashboard() {
                 appear when supported data is available.
               </p>
             </article>
+          </section>
+
+          {/* Pending Appointment Requests & Upcoming Appointments */}
+          <section className="mt-6 grid gap-6 xl:grid-cols-2">
+            <Panel
+              title={`Pending Appointment Requests (${
+                appointments.filter((a) => a.status === "Pending").length
+              })`}
+            >
+              {appointments.filter((a) => a.status === "Pending").length ? (
+                <div className="mt-3 divide-y divide-slate-100">
+                  {appointments
+                    .filter((a) => a.status === "Pending")
+                    .slice(0, 4)
+                    .map((app) => (
+                      <div
+                        key={app.appointmentId}
+                        className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                      >
+                        <div>
+                          <p className="font-semibold text-slate-800">
+                            {app.patientName}{" "}
+                            <span className="text-xs text-slate-400">
+                              ({app.patientCode})
+                            </span>
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {formatDate(app.appointmentDate)} at {app.appointmentTime}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-600 line-clamp-1">
+                            Reason: {app.reason}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleAcceptAppointment(app.appointmentId)}
+                            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+                          >
+                            Accept
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRejectAppointment(app.appointmentId)}
+                            className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <Empty text="No pending appointment requests." />
+              )}
+              <div className="mt-4 border-t border-slate-100 pt-3">
+                <Link
+                  to="/doctor/appointments"
+                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
+                >
+                  Manage all appointments →
+                </Link>
+              </div>
+            </Panel>
+
+            <Panel
+              title={`Upcoming Appointments (${
+                appointments.filter((a) => a.status === "Confirmed").length
+              })`}
+            >
+              {appointments.filter((a) => a.status === "Confirmed").length ? (
+                <div className="mt-3 divide-y divide-slate-100">
+                  {appointments
+                    .filter((a) => a.status === "Confirmed")
+                    .slice(0, 4)
+                    .map((app) => (
+                      <div
+                        key={app.appointmentId}
+                        className="flex items-center justify-between gap-3 py-3"
+                      >
+                        <div>
+                          <p className="font-semibold text-slate-800">
+                            {app.patientName}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {formatDate(app.appointmentDate)} · {app.appointmentTime}
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-600 line-clamp-1">
+                            {app.reason}
+                          </p>
+                        </div>
+
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                          Confirmed
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <Empty text="No upcoming confirmed appointments." />
+              )}
+              <div className="mt-4 border-t border-slate-100 pt-3">
+                <Link
+                  to="/doctor/appointments"
+                  className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
+                >
+                  View full schedule →
+                </Link>
+              </div>
+            </Panel>
           </section>
 
           {/* Honest not-available states */}
@@ -275,34 +433,5 @@ function QuickAction({
         <span className="mt-0.5 block text-xs text-slate-500">{detail}</span>
       </span>
     </Link>
-  );
-}
-
-function NotAvailableCard({
-  title,
-  detail,
-  icon: Icon,
-}: {
-  title: string;
-  detail: string;
-  icon: React.ComponentType<{ size?: number }>;
-}) {
-  return (
-    <article className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{title}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-400">
-            —
-          </p>
-        </div>
-
-        <span className="rounded-xl bg-slate-50 p-3 text-slate-400 ring-1 ring-slate-100">
-          <Icon size={21} />
-        </span>
-      </div>
-
-      <p className="mt-3 text-xs text-slate-400">{detail}</p>
-    </article>
   );
 }
