@@ -117,7 +117,7 @@ export default function Login() {
                 <img
                   src="/mediregister-icon.png"
                   alt="MediRegister Emblem"
-                  className="h-16 w-16 sm:h-18 sm:w-18 object-contain drop-shadow-[0_0_15px_rgba(45,212,191,0.6)]"
+                  className="h-20 w-20 sm:h-24 sm:w-24 object-contain drop-shadow-[0_0_20px_rgba(45,212,191,0.7)] select-none pointer-events-none"
                 />
               </div>
 
