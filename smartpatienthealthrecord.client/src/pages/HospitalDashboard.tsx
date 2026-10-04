@@ -44,7 +44,7 @@ export default function HospitalDashboard() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6 text-red-700">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0E14] p-6 text-rose-400">
         {error}
       </div>
     );
@@ -52,38 +52,44 @@ export default function HospitalDashboard() {
 
   if (!hospital || !dashboard) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-500">
-        Loading hospital dashboard...
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0E14] text-slate-400">
+        Loading hospital operations...
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="flex min-h-screen bg-ambient-canvas text-slate-100">
       <HospitalSidebar />
 
       <div className="min-w-0 flex-1">
         <HospitalTopBar hospital={hospital} />
 
-        <main className="mx-auto max-w-7xl p-5 md:p-8">
+        <main className="mx-auto max-w-7xl p-5 md:p-8 space-y-6">
 
           {/* HEADER */}
-          <section>
-            <p className="text-sm font-semibold text-blue-600">
-              HOSPITAL OPERATIONS
-            </p>
+          <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#131722] p-6 shadow-sm">
+            <div className="absolute -top-12 -right-12 h-48 w-48 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-[11px] font-semibold text-sky-400 font-mono uppercase tracking-wider glow-cyan-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse" />
+                  Hospital Operations Active
+                </div>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              {hospital.hospitalName}
-            </h1>
+                <h1 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white">
+                  {hospital.hospitalName}
+                </h1>
 
-            <p className="mt-2 text-slate-500">
-              Hospital code {hospital.hospitalCode} · Operational overview
-            </p>
+                <p className="mt-1 text-xs sm:text-sm text-slate-400">
+                  Hospital Code: <span className="font-mono text-sky-400">{hospital.hospitalCode}</span> · Institutional Governance &amp; Telemetry
+                </p>
+              </div>
+            </div>
           </section>
 
           {/* STATISTICS */}
-          <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
             <RoleStatCard
               title="Total Patients"
@@ -98,13 +104,13 @@ export default function HospitalDashboard() {
               value={dashboard.totalDoctors}
               detail="Doctors associated with this hospital"
               icon={Stethoscope}
-              tone="blue"
+              tone="emerald"
             />
 
             <RoleStatCard
               title="Patient Visits"
               value={dashboard.patientVisits}
-              detail="Recorded patient visits"
+              detail="Recorded clinical visits"
               icon={Activity}
               tone="blue"
             />
@@ -112,22 +118,22 @@ export default function HospitalDashboard() {
             <RoleStatCard
               title="Medical Records"
               value={dashboard.totalMedicalRecords}
-              detail="Records associated with this hospital"
+              detail="Records stored in encrypted registry"
               icon={FileText}
-              tone="blue"
+              tone="indigo"
             />
 
           </section>
 
           {/* RECENT MEDICAL RECORDS */}
-          <section className="mt-6">
+          <section>
             <Panel title="Recent Medical Records">
 
               {dashboard.recentVisits.length > 0 ? (
-                <div className="mt-4 overflow-hidden rounded-xl border border-slate-100">
+                <div className="mt-4 overflow-hidden rounded-xl border border-white/[0.06]">
 
                   {/* TABLE HEADER */}
-                  <div className="grid grid-cols-12 border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <div className="grid grid-cols-12 border-b border-white/[0.06] bg-[#0E121B] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 font-mono">
 
                     <div className="col-span-4">
                       Patient
@@ -144,31 +150,31 @@ export default function HospitalDashboard() {
                   </div>
 
                   {/* RECORDS */}
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-white/[0.05]">
 
                     {dashboard.recentVisits.map((record) => (
                       <div
                         key={record.medicalRecordId}
-                        className="grid grid-cols-12 items-center px-4 py-4 text-sm"
+                        className="grid grid-cols-12 items-center px-4 py-3.5 text-sm hover:bg-white/[0.02] transition"
                       >
 
                         <div className="col-span-4 flex items-center gap-3">
 
-                          <span className="rounded-lg bg-blue-50 p-2 text-blue-600">
-                            <FileText size={17} />
+                          <span className="rounded-xl bg-sky-500/10 border border-sky-500/20 p-2 text-sky-400 glow-cyan-sm shrink-0">
+                            <FileText size={16} />
                           </span>
 
-                          <span className="font-semibold text-slate-800">
+                          <span className="font-semibold text-white truncate">
                             {record.patientName}
                           </span>
 
                         </div>
 
-                        <div className="col-span-4 text-slate-600">
+                        <div className="col-span-4 text-slate-300 truncate">
                           {record.diagnosis}
                         </div>
 
-                        <div className="col-span-4 text-slate-500">
+                        <div className="col-span-4 text-xs font-mono text-slate-400">
                           {date(record.createdAt)}
                         </div>
 
@@ -185,9 +191,9 @@ export default function HospitalDashboard() {
           </section>
 
           {/* HOSPITAL OVERVIEW */}
-          <section className="mt-6">
+          <section>
 
-            <Panel title="Hospital Overview">
+            <Panel title="Hospital Institutional Credentials">
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -238,24 +244,22 @@ export default function HospitalDashboard() {
           </section>
 
           {/* INFORMATION NOTICE */}
-          <section className="mt-6">
+          <section>
 
-            <div className="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-5">
+            <div className="flex items-start gap-3 rounded-2xl border border-sky-500/25 bg-gradient-to-r from-sky-950/20 via-[#131722] to-blue-950/20 p-5 shadow-sm glow-cyan-sm">
 
-              <span className="rounded-lg bg-white p-2 text-blue-600">
+              <span className="rounded-xl bg-sky-500/10 border border-sky-500/20 p-2.5 text-sky-400 glow-cyan-sm shrink-0">
                 <Building2 size={20} />
               </span>
 
               <div>
 
-                <h2 className="font-semibold text-slate-900">
-                  Hospital Record Management
+                <h2 className="font-bold text-white">
+                  Hospital Health Record Interoperability
                 </h2>
 
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                  Use the Patients, Doctors and Medical Records
-                  sections to manage and review information associated
-                  with this hospital.
+                <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-300">
+                  Use the Patients, Doctors, and Medical Records registries to govern patient admissions, authorize clinical workflows, and manage institutional records with zero data leakage.
                 </p>
 
               </div>
@@ -283,9 +287,9 @@ function Panel({
 }) {
   return (
     <article
-      className={`rounded-2xl bg-white p-6 shadow-sm ${className}`}
+      className={`rounded-2xl border border-white/[0.08] bg-[#131722] p-6 shadow-sm ${className}`}
     >
-      <h2 className="text-lg font-bold text-slate-900">
+      <h2 className="text-base font-bold text-white tracking-tight">
         {title}
       </h2>
 
@@ -296,7 +300,7 @@ function Panel({
 
 function Empty({ text }: { text: string }) {
   return (
-    <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+    <p className="mt-4 rounded-xl border border-white/[0.05] bg-[#0E121B] p-4 text-xs text-slate-400">
       {text}
     </p>
   );
@@ -310,12 +314,12 @@ function InfoItem({
   value: string;
 }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+    <div className="rounded-xl border border-white/[0.05] bg-[#0E121B] p-4">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-mono">
         {label}
       </p>
 
-      <p className="mt-1 font-medium text-slate-800">
+      <p className="mt-1 font-semibold text-white">
         {value}
       </p>
     </div>

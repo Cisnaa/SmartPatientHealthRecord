@@ -9,7 +9,6 @@ import {
   Settings,
   User,
 } from "lucide-react";
-
 import { NavLink, useNavigate } from "react-router-dom";
 
 export default function DoctorSidebar() {
@@ -18,109 +17,128 @@ export default function DoctorSidebar() {
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
     navigate("/login", { replace: true });
   };
 
-  const item = (
-    to: string,
-    label: string,
-    icon: React.ReactNode
-  ) => (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        `flex items-center gap-4 px-6 py-4 ${
-          isActive
-            ? "bg-emerald-700 text-white"
-            : "text-emerald-100 hover:bg-emerald-900"
-        }`
-      }
-    >
-      {icon}
-      {label}
-    </NavLink>
-  );
-
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col bg-emerald-950 text-white">
-
-      {/* Logo */}
-
-      <div className="border-b border-emerald-900 px-6 py-6">
-        <h1 className="text-2xl font-bold">
-          MediRegister
-        </h1>
-
-        <p className="mt-1 text-sm text-emerald-200">
-          Doctor Portal
-        </p>
+    <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-[#090C13] border-r border-white/5 text-slate-200 z-30">
+      {/* Brand Header */}
+      <div className="border-b border-white/5 px-5 py-4">
+        <NavLink to="/doctor-dashboard" className="flex items-center gap-3 group">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-emerald-500/30 bg-[#070A11] shadow-lg glow-emerald-sm transition duration-200 group-hover:border-emerald-400/60 group-hover:scale-105">
+            <img
+              src="/mediregister-icon.png"
+              alt="MediRegister Emblem"
+              className="h-full w-full object-cover scale-110"
+            />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-base font-black tracking-tight text-white flex items-center leading-none">
+              <span>Medi</span>
+              <span className="text-emerald-400">Register</span>
+            </h1>
+            <p className="mt-1 text-[9.5px] font-bold tracking-widest text-emerald-300/80 uppercase font-mono">
+              Doctor Portal
+            </p>
+          </div>
+        </NavLink>
       </div>
 
-      {/* Navigation */}
+      {/* Navigation Menu */}
+      <nav className="mt-4 flex-1 space-y-1 px-3 overflow-y-auto">
+        <DoctorSidebarItem
+          to="/doctor-dashboard"
+          icon={<House size={18} />}
+          text="Dashboard"
+        />
 
-      <nav className="flex-1 py-4">
+        <DoctorSidebarItem
+          to="/doctor/profile"
+          icon={<User size={18} />}
+          text="My Profile"
+        />
 
-        {item(
-          "/doctor-dashboard",
-          "Dashboard",
-          <House size={20} />
-        )}
+        <DoctorSidebarItem
+          to="/doctor/patients"
+          icon={<Search size={18} />}
+          text="Patients"
+        />
 
-        {item(
-          "/doctor/profile",
-          "My Profile",
-          <User size={20} />
-        )}
+        <DoctorSidebarItem
+          to="/doctor/medical-records"
+          icon={<FolderOpen size={18} />}
+          text="Medical Records"
+        />
 
-        {item(
-          "/doctor/patients",
-          "Patients",
-          <Search size={20} />
-        )}
+        <DoctorSidebarItem
+          to="/doctor/appointments"
+          icon={<Calendar size={18} />}
+          text="Appointments"
+        />
 
-        {item(
-          "/doctor/medical-records",
-          "Medical Records",
-          <FolderOpen size={20} />
-        )}
+        <DoctorSidebarItem
+          to="/doctor/notifications"
+          icon={<Bell size={18} />}
+          text="Notifications"
+        />
 
-        {item(
-          "/doctor/appointments",
-          "Appointments",
-          <Calendar size={20} />
-        )}
+        <DoctorSidebarItem
+          to="/doctor/settings"
+          icon={<Settings size={18} />}
+          text="Settings"
+        />
 
-        {item(
-          "/doctor/notifications",
-          "Notifications",
-          <Bell size={20} />
-        )}
-
-        {item(
-          "/doctor/settings",
-          "Settings",
-          <Settings size={20} />
-        )}
-
-        {item(
-          "/doctor/help",
-          "Help",
-          <CircleHelp size={20} />
-        )}
-
+        <DoctorSidebarItem
+          to="/doctor/help"
+          icon={<CircleHelp size={18} />}
+          text="Help"
+        />
       </nav>
 
       {/* Logout */}
-
-      <button
-        onClick={logout}
-        className="flex items-center gap-4 px-6 py-4 text-left text-emerald-100 hover:bg-emerald-900"
-      >
-        <LogOut size={20} />
-        Logout
-      </button>
-
+      <div className="border-t border-white/5 p-3">
+        <button
+          type="button"
+          onClick={logout}
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-xs font-semibold text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-400"
+        >
+          <LogOut size={16} />
+          <span>Logout</span>
+        </button>
+      </div>
     </aside>
+  );
+}
+
+interface ItemProps {
+  icon: React.ReactNode;
+  text: string;
+  to: string;
+}
+
+function DoctorSidebarItem({ icon, text, to }: ItemProps) {
+  return (
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
+          isActive
+            ? "bg-[#141A24] text-white shadow-sm border border-emerald-500/20"
+            : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+        }`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-emerald-400 glow-emerald-sm" />
+          )}
+          <span className={isActive ? "text-emerald-400" : "text-slate-400 group-hover:text-slate-200"}>
+            {icon}
+          </span>
+          <span className="tracking-tight">{text}</span>
+        </>
+      )}
+    </NavLink>
   );
 }

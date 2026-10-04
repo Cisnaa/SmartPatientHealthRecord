@@ -336,7 +336,7 @@ export default function HealthTrendsView({
       }));
   }, [selectedGroup]);
 
-  const isDark = mode === "patient";
+  const isDark = true;
 
   return (
     <div className={`space-y-7 ${isDark ? "text-slate-100" : ""}`}>

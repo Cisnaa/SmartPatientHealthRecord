@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediRegister — 11 Distinct Login UI/UX Architectural Concepts</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #060911;
+      color: #E2E8F0;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Sticky Navigation */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10, 15, 29, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-cluster img {
+      height: 36px;
+      width: auto;
+    }
+    .brand-cluster h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .brand-cluster span {
+      color: #2DD4BF;
+    }
+
+    /* Concept Selector Pills */
+    .concept-nav {
+      position: sticky;
+      top: 61px;
+      z-index: 999;
+      background: #0A0F1D;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .c-pill {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #94A3B8;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .c-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .c-pill.active {
+      background: linear-gradient(135deg, #0D9488, #0284C7);
+      color: #fff;
+      border-color: #2DD4BF;
+      box-shadow: 0 0 16px rgba(45, 212, 191, 0.3);
+    }
+
+    /* Container */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* Concept Section Card */
+    .concept-card {
+      background: #0D1322;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      margin-bottom: 48px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      scroll-margin-top: 130px;
+    }
+    .concept-header {
+      padding: 24px 32px;
+      background: rgba(18, 26, 44, 0.7);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .c-title-grp {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .c-letter-badge {
+      height: 40px;
+      width: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #0284C7, #0D9488);
+      box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
+    }
+    .c-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .c-sub {
+      font-size: 13px;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .pill-cyan { background: rgba(45, 212, 191, 0.12); color: #2DD4BF; border: 1px solid rgba(45, 212, 191, 0.3); }
+    .pill-violet { background: rgba(168, 85, 247, 0.12); color: #C084FC; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .pill-amber { background: rgba(245, 158, 11, 0.12); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* Visual Mockup Container */
+    .mockup-display {
+      padding: 24px;
+      background: #080B14;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: center;
+    }
+    .mockup-img {
+      width: 100%;
+      max-width: 1200px;
+      height: auto;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+      display: block;
+      margin: 0 auto;
+      transition: transform 0.2s ease;
+    }
+    .mockup-img:hover {
+      transform: scale(1.005);
+    }
+    .mockup-caption {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #64748B;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Concept Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      padding: 28px 32px;
+      background: #0B101D;
+    }
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .spec-label {
+      font-size: 11px;
+      color: #64748B;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .spec-value {
+      font-size: 13px;
+      color: #E2E8F0;
+      line-height: 1.5;
+    }
+
+    /* Action Area */
+    .concept-footer {
+      padding: 20px 32px;
+      background: #080D1A;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .select-btn {
+      background: linear-gradient(135deg, #0EA5E9, #10B981);
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .select-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.4);
+    }
+
+    /* ==============================================================
+       CONCEPT B BACKGROUND EXPLORER STYLING
+    ============================================================== */
+    .b-featured-hero {
+      border: 2px solid rgba(45, 212, 191, 0.45);
+      background: #090E1A;
+      border-radius: 28px;
+      overflow: hidden;
+      margin-bottom: 56px;
+      box-shadow: 0 0 60px rgba(45, 212, 191, 0.2);
+    }
+    .b-featured-top {
+      padding: 24px 32px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(45, 212, 191, 0.12));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .b-bg-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px 28px;
+      background: #0B1220;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      align-items: center;
+    }
+    .b-tab-btn {
+      padding: 9px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #94A3B8;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .b-tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .b-tab-btn.active {
+      background: linear-gradient(135deg, #0284C7, #0D9488);
+      color: #fff;
+      border-color: #2DD4BF;
+      box-shadow: 0 0 18px rgba(45, 212, 191, 0.35);
+    }
+    .b-vp-btn {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    .b-vp-btn.active {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    /* Live Interactive Frame for Concept B */
+    .b-canvas {
+      min-height: 640px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      transition: all 0.35s ease;
+    }
+    .b-canvas.mobile-mode {
+      max-width: 410px;
+      min-height: 690px;
+      margin: 24px auto;
+      border-radius: 40px;
+      border: 8px solid #1E293B;
+      padding: 30px 18px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.85);
+    }
+
+    /* 5 Live Background Themes */
+    .b-theme-1 {
+      /* B1: Neural Health Graph */
+      background: radial-gradient(circle at 75% 30%, rgba(14, 165, 233, 0.22), transparent 50%),
+                  radial-gradient(circle at 25% 70%, rgba(45, 212, 191, 0.18), transparent 50%),
+                  #070A12;
+      background-image: radial-gradient(rgba(56, 189, 248, 0.25) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+    }
+    .b-theme-2 {
+      /* B2: Vector Data Flow */
+      background: linear-gradient(135deg, #060B14 0%, #081426 50%, #05101A 100%);
+    }
+    .b-theme-3 {
+      /* B3: Clinical Telemetry Grid */
+      background: #070C16;
+      background-image: 
+        linear-gradient(rgba(14, 165, 233, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .b-theme-4 {
+      /* B4: Volumetric Aura */
+      background: radial-gradient(circle at 20% 35%, rgba(13, 148, 136, 0.25), transparent 55%),
+                  radial-gradient(circle at 80% 65%, rgba(37, 99, 235, 0.2), transparent 55%),
+                  #050811;
+    }
+    .b-theme-5 {
+      /* B5: Minimal Obsidian Spotlight */
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06), transparent 55%), #080C14;
+    }
+
+    /* Asymmetric Content Container */
+    .b-content-wrap {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      max-width: 1040px;
+      width: 100%;
+      position: relative;
+      z-index: 10;
+    }
+    .b-canvas.mobile-mode .b-content-wrap {
+      flex-direction: column;
+      gap: 16px;
+    }
+    .b-wing-info {
+      flex: 1.1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .b-canvas.mobile-mode .b-wing-info {
+      display: none;
+    }
+    .b-interactive-card {
+      flex: 1;
+      max-width: 440px;
+      width: 100%;
+      background: rgba(13, 19, 33, 0.88);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 26px;
+      padding: 36px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 35px rgba(45, 212, 191, 0.15);
+    }
+    .b-canvas.mobile-mode .b-interactive-card {
+      padding: 24px 18px;
+      max-width: 100%;
+      border-radius: 20px;
+    }
+
+    /* Step Rows in Left Wing */
+    .b-step {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+    }
+    .b-step-icon {
+      height: 38px;
+      width: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    /* Form Fields */
+    .b-field-grp {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .b-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94A3B8;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .b-input {
+      width: 100%;
+      background: rgba(8, 12, 22, 0.85);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .b-input:focus {
+      border-color: #2DD4BF;
+      box-shadow: 0 0 15px rgba(45, 212, 191, 0.3);
+      background: rgba(10, 16, 30, 0.95);
+    }
+    .b-submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0D9488 0%, #0284C7 50%, #2563EB 100%);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(13, 148, 136, 0.4);
+      transition: all 0.2s;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+    .b-submit-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(13, 148, 136, 0.5);
+    }
+
+    /* Replacement Left Content Options */
+    .left-opt-pane { display: none; }
+    .left-opt-pane.active { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Option 1: Live Telemetry Widgets */
+    .telemetry-widget-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 16px;
+      padding: 16px 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .widget-stat-fill {
+      height: 4px;
+      background: linear-gradient(90deg, #0EA5E9, #10B981);
+      border-radius: 2px;
+      margin-top: 10px;
+    }
+
+    /* Option 2: Glowing Biometric Orb */
+    .orb-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 20px;
+      position: relative;
+    }
+    .bio-orbital-ring {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(45, 212, 191, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: spinOrb 24s linear infinite;
+      box-shadow: 0 0 45px rgba(45, 212, 191, 0.2);
+    }
+    @keyframes spinOrb {
+      100% { transform: rotate(360deg); }
+    }
+    .bio-center-core {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.25) 0%, rgba(6, 11, 20, 0.95) 75%);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(45, 212, 191, 0.3);
+    }
+    .bio-floating-tag {
+      position: absolute;
+      background: rgba(13, 19, 33, 0.9);
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #38BDF8;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    /* Option 3: Core Value Pillars */
+    .pillar-row-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: all 0.2s;
+    }
+    .pillar-row-card:hover {
+      border-color: rgba(45, 212, 191, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Option 4: Bold Trust Metrics */
+    .metrics-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 8px 0;
+    }
+    .metric-mini-tile {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+
+    /* Option 5: Minimal Pure Typography */
+    .minimal-pure-wrap {
+      padding: 30px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Navigation -->
+  <header class="top-bar">
+    <div class="brand-cluster">
+      <img src="/mediregister-icon.png" alt="MediRegister Emblem" />
+      <div>
+        <h1>Medi<span>Register</span></h1>
+        <p style="font-size: 10px; color: #94A3B8; font-family: 'JetBrains Mono', monospace;">11 DISTINCT LOGIN UI/UX ARCHITECTURAL CHOICES</p>
+      </div>
+    </div>
+
+    <div style="font-size:12px; color:#38BDF8; font-family:'JetBrains Mono', monospace;">
+      ⭐ FOCUS: CHOICE B (MEDICAL INTELLIGENCE) BACKGROUND OPTIONS
+    </div>
+  </header>
+
+  <!-- Quick Jump Bar -->
+  <nav class="concept-nav">
+    <a href="#concept-B-variations" class="c-pill active" style="background:linear-gradient(135deg, #0EA5E9, #10B981); color:#fff; font-weight:700;">⭐ Choice B Backgrounds</a>
+    <a href="#concept-A" class="c-pill"><b>A</b> Digital Health</a>
+    <a href="#concept-B" class="c-pill"><b>B</b> Medical Intel</a>
+    <a href="#concept-C" class="c-pill"><b>C</b> Patient-First</a>
+    <a href="#concept-D" class="c-pill"><b>D</b> Minimal Premium</a>
+    <a href="#concept-E" class="c-pill"><b>E</b> Health Data Portal</a>
+    <a href="#concept-F" class="c-pill"><b>F</b> Signature Brand</a>
+    <a href="#concept-G" class="c-pill"><b>G</b> Bento Health Hub</a>
+    <a href="#concept-H" class="c-pill"><b>H</b> Atmospheric Aurora</a>
+    <a href="#concept-I" class="c-pill"><b>I</b> Clinical OS</a>
+    <a href="#concept-J" class="c-pill"><b>J</b> Editorial Luxury</a>
+    <a href="#concept-K" class="c-pill"><b>K</b> Dual-Perspective</a>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- ==============================================================
+         NEW: DEDICATED CHOICE B BACKGROUND EXPLORER
+    ============================================================== -->
+    <section class="b-featured-hero" id="concept-B-variations">
+      <div class="b-featured-top">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <div style="height:44px; width:44px; border-radius:14px; background:#070A11; border:1px solid rgba(45,212,191,0.4); display:flex; align-items:center; justify-content:center; box-shadow:0 0 20px rgba(45,212,191,0.3);">
+            <img src="/mediregister-icon.png" alt="Current Logo" style="height:30px;" />
+          </div>
+          <div>
+            <h2 style="font-size:22px; font-weight:900; color:#fff;">
+              Choice B: Medical Intelligence — Background Visual Explorer
+            </h2>
+            <p style="font-size:13px; color:#94A3B8; margin-top:2px;">
+              Featuring the <b>exact official MediRegister emblem &amp; typography</b> with 5 clean, non-cliché background variations (Zero stock photo clutter).
+            </p>
+          </div>
+        </div>
+        <span class="pill pill-cyan">Official Logo &amp; Name Active</span>
+      </div>
+
+      <!-- Background Switcher Buttons -->
+      <div class="b-bg-tabs">
+        <span style="font-size:12px; font-weight:700; color:#64748B; margin-right:6px; font-family:'JetBrains Mono',monospace;">BACKGROUND:</span>
+        <button class="b-tab-btn active" id="btn-theme-2" onclick="setChoiceBTheme('2')">📄 B2: Vector Data Flow (Liked)</button>
+        <button class="b-tab-btn" id="btn-theme-1" onclick="setChoiceBTheme('1')">🧠 B1: Neural Health Graph</button>
+        <button class="b-tab-btn" id="btn-theme-3" onclick="setChoiceBTheme('3')">📈 B3: Clinical Telemetry Grid</button>
+        <button class="b-tab-btn" id="btn-theme-4" onclick="setChoiceBTheme('4')">🌌 B4: Volumetric Aura</button>
+        <button class="b-tab-btn" id="btn-theme-5" onclick="setChoiceBTheme('5')">⬛ B5: Minimal Obsidian Spotlight</button>
+
+        <div style="margin-left:auto; display:flex; gap:6px;">
+          <button class="b-vp-btn active" id="b-btn-desk" onclick="setChoiceBViewport('desktop')">💻 Desktop View</button>
+          <button class="b-vp-btn" id="b-btn-mob" onclick="setChoiceBViewport('mobile')">📱 Mobile View</button>
+        </div>
+      </div>
+
+      <!-- Left Panel Replacement Switcher (User Request) -->
+      <div style="padding:14px 28px; background:#080D18; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <span style="font-size:11px; font-weight:800; color:#2DD4BF; letter-spacing:0.05em; font-family:'JetBrains Mono',monospace;">REPLACE LEFT WRITINGS WITH:</span>
+        <button class="b-tab-btn active" id="btn-opt-1" onclick="setLeftPane('1')">📊 1. Live Telemetry &amp; Vitals Widgets</button>
+        <button class="b-tab-btn" id="btn-opt-2" onclick="setLeftPane('2')">🔮 2. Glowing Biometric Orb Visual</button>
+        <button class="b-tab-btn" id="btn-opt-3" onclick="setLeftPane('3')">🏛️ 3. Core Value Pillars</button>
+        <button class="b-tab-btn" id="btn-opt-4" onclick="setLeftPane('4')">📈 4. Bold Trust Metrics</button>
+        <button class="b-tab-btn" id="btn-opt-5" onclick="setLeftPane('5')">✨ 5. Minimal Pure Typography</button>
+      </div>
+
+      <!-- Live Interactive Stage with Selected Background (Default to B2) -->
+      <div class="b-canvas b-theme-2" id="b-canvas-stage">
+        
+        <div class="b-content-wrap">
+          <!-- Left Wing: Clinical Intelligence Transformation with Switchable Content -->
+          <div class="b-wing-info">
+            <div style="display:inline-flex; align-items:center; gap:8px;">
+              <span class="pill pill-cyan" style="font-size:10px;">CLINICAL INTELLIGENCE ARCHITECTURE</span>
+            </div>
+            <h2 style="font-size:32px; font-weight:900; color:#fff; line-height:1.2; letter-spacing:-0.02em;">
+              Transforming Medical Records Into Structured Intelligence
+            </h2>
+            <p style="font-size:14px; color:#94A3B8; line-height:1.6;">
+              "Securely manage patient records, prescriptions, laboratory reports, and AI clinical summaries."
+            </p>
+
+            <!-- ==========================================
+                 PANE 1: Live Telemetry & Vitals Widgets
+                 ========================================== -->
+            <div class="left-opt-pane active" id="pane-opt-1">
+              <div class="telemetry-widget-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:12px; font-weight:800; color:#fff;">Biomarker Synthesis &amp; Stability</span>
+                  <span class="pill pill-cyan" style="font-size:9.5px;">98.6% IN TARGET</span>
+                </div>
+                <div style="display:flex; align-items:baseline; gap:8px; margin-top:8px;">
+                  <span style="font-size:22px; font-weight:900; color:#2DD4BF;">Normal Concordance</span>
+                  <span style="font-size:11px; color:#64748B;">CBC &amp; Metabolic Panels</span>
+                </div>
+                <div class="widget-stat-fill" style="width:98%;"></div>
+              </div>
+
+              <div class="telemetry-widget-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:12px; font-weight:800; color:#fff;">AI Consultation Health Brief</span>
+                  <span class="pill pill-violet" style="font-size:9.5px;">READY FOR PHYSICIAN</span>
+                </div>
+                <p style="font-size:11.5px; color:#94A3B8; margin-top:6px;">
+                  Synthesized patient questions &amp; multi-year longitudinal trend highlights.
+                </p>
+                <div class="widget-stat-fill" style="width:100%; background:linear-gradient(90deg, #A855F7, #38BDF8);"></div>
+              </div>
+
+              <div class="telemetry-widget-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:12px; font-weight:800; color:#fff;">Hardware Clinical Encryption</span>
+                  <span class="pill pill-cyan" style="font-size:9.5px;">AES-256 GCM</span>
+                </div>
+                <p style="font-size:11.5px; color:#94A3B8; margin-top:6px;">
+                  FHIR &amp; HIPAA standard patient-owned cryptographic isolation.
+                </p>
+              </div>
+            </div>
+
+            <!-- ==========================================
+                 PANE 2: Glowing Biometric Orb Visual
+                 ========================================== -->
+            <div class="left-opt-pane" id="pane-opt-2">
+              <div class="orb-stage-wrap">
+                <div class="bio-orbital-ring">
+                  <div class="bio-center-core">
+                    <img src="/mediregister-icon.png" alt="Emblem" style="height:60px;" />
+                  </div>
+                  <span class="bio-floating-tag" style="top:-14px;">📄 Lab Panels</span>
+                  <span class="bio-floating-tag" style="bottom:-14px;">✨ AI Summaries</span>
+                  <span class="bio-floating-tag" style="left:-36px;">💊 Prescriptions</span>
+                  <span class="bio-floating-tag" style="right:-36px;">🩺 Vital Trends</span>
+                </div>
+                <p style="font-size:12px; color:#94A3B8; margin-top:20px; font-family:'JetBrains Mono',monospace;">
+                  Synthesized Longitudinal Patient Dossier
+                </p>
+              </div>
+            </div>
+
+            <!-- ==========================================
+                 PANE 3: Core Value Pillars
+                 ========================================== -->
+            <div class="left-opt-pane" id="pane-opt-3">
+              <div class="pillar-row-card">
+                <div style="font-size:22px;">🗂️</div>
+                <div>
+                  <h4 style="font-size:13.5px; font-weight:800; color:#fff;">Unified Longitudinal Health Record</h4>
+                  <p style="font-size:12px; color:#94A3B8; margin-top:3px; line-height:1.5;">
+                    Connect diagnostic reports, doctor prescriptions, and medical history in one private, lifetime timeline.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pillar-row-card">
+                <div style="font-size:22px;">⚡</div>
+                <div>
+                  <h4 style="font-size:13.5px; font-weight:800; color:#fff;">Proactive Clinical AI Summaries</h4>
+                  <p style="font-size:12px; color:#94A3B8; margin-top:3px; line-height:1.5;">
+                    Automated biomarker normalization and consultation preparation questions tailored for physician review.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pillar-row-card">
+                <div style="font-size:22px;">🛡️</div>
+                <div>
+                  <h4 style="font-size:13.5px; font-weight:800; color:#fff;">Patient-Owned Sovereignty &amp; Privacy</h4>
+                  <p style="font-size:12px; color:#94A3B8; margin-top:3px; line-height:1.5;">
+                    Granular patient authorization controls with end-to-end encrypted hospital interoperability.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ==========================================
+                 PANE 4: Bold Trust Metrics
+                 ========================================== -->
+            <div class="left-opt-pane" id="pane-opt-4">
+              <div class="metrics-stats-grid">
+                <div class="metric-mini-tile">
+                  <div style="font-size:26px; font-weight:900; color:#2DD4BF;">99.4%</div>
+                  <div style="font-size:11px; font-weight:700; color:#fff; margin-top:2px;">Lab OCR Precision</div>
+                  <div style="font-size:10px; color:#64748B; margin-top:4px;">Across 14 Formats</div>
+                </div>
+
+                <div class="metric-mini-tile">
+                  <div style="font-size:26px; font-weight:900; color:#38BDF8;">Instant</div>
+                  <div style="font-size:11px; font-weight:700; color:#fff; margin-top:2px;">Clinical Briefs</div>
+                  <div style="font-size:10px; color:#64748B; margin-top:4px;">Doctor-Ready</div>
+                </div>
+
+                <div class="metric-mini-tile">
+                  <div style="font-size:26px; font-weight:900; color:#A855F7;">100%</div>
+                  <div style="font-size:11px; font-weight:700; color:#fff; margin-top:2px;">Data Sovereignty</div>
+                  <div style="font-size:10px; color:#64748B; margin-top:4px;">Patient Governed</div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                <span class="pill pill-cyan">HIPAA COMPLIANT</span>
+                <span class="pill pill-violet">FHIR INTEROPERABLE</span>
+                <span class="pill pill-amber">AES-256 ENCRYPTED</span>
+              </div>
+            </div>
+
+            <!-- ==========================================
+                 PANE 5: Minimal Pure Typography
+                 ========================================== -->
+            <div class="left-opt-pane" id="pane-opt-5">
+              <div class="minimal-pure-wrap">
+                <h3 style="font-size:28px; font-weight:900; color:#F1F5F9; line-height:1.25; letter-spacing:-0.01em;">
+                  "Intelligent healthcare, organized for life."
+                </h3>
+                <p style="font-size:14px; color:#94A3B8; line-height:1.7;">
+                  Empowering patients and clinicians with proactive diagnostic clarity, seamless records, and private AI summaries.
+                </p>
+                <div style="font-size:12px; color:#10B981; display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono',monospace;">
+                  <span>●</span> All Systems Operational • Encrypted Gateway
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Wing: Clean Asymmetric Login Card with Current Logo and Name -->
+          <div class="b-interactive-card">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+              <div style="height:46px; width:46px; border-radius:14px; background:#070A11; border:1px solid rgba(45,212,191,0.35); display:flex; align-items:center; justify-content:center; box-shadow:0 0 18px rgba(45,212,191,0.25);">
+                <img src="/mediregister-icon.png" alt="Current Logo" style="height:32px;" />
+              </div>
+              <div>
+                <h3 style="font-size:20px; font-weight:900; color:#fff; letter-spacing:-0.02em; line-height:1.1;">
+                  <span>Medi</span><span style="color:#2DD4BF;">Register</span>
+                </h3>
+                <p style="font-size:9.5px; font-weight:800; color:#38BDF8; letter-spacing:0.18em; text-transform:uppercase; font-family:'JetBrains Mono',monospace; margin-top:2px;">
+                  Smart Patient Health Record
+                </p>
+              </div>
+            </div>
+
+            <h4 style="font-size:18px; font-weight:800; color:#fff; margin-bottom:4px;">Sign In to Workspace</h4>
+            <p style="font-size:12px; color:#94A3B8; margin-bottom:22px;">Unified authentication for Patient &amp; Doctor portals</p>
+
+            <form onsubmit="event.preventDefault(); alert('Authentication ready! Choice B can now be implemented.');">
+              <div class="b-field-grp">
+                <label class="b-label">Username / Registered Email</label>
+                <input type="text" class="b-input" value="Athira" id="b-username-field" placeholder="Username or email" />
+              </div>
+
+              <div class="b-field-grp">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label class="b-label" style="margin-bottom:0;">Password</label>
+                  <button type="button" onclick="togglePassVisibility()" style="background:transparent; border:none; color:#38BDF8; font-size:11px; cursor:pointer; font-family:inherit;">Show</button>
+                </div>
+                <input type="password" class="b-input" value="123456" id="b-password-field" placeholder="••••••••" />
+              </div>
+
+              <button type="submit" class="b-submit-btn">
+                <span>Sign In to MediRegister</span>
+                <span>→</span>
+              </button>
+            </form>
+
+            <div style="margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+              <span style="color:#64748B;">Role auto-routes after login</span>
+              <a href="#" style="color:#2DD4BF; text-decoration:none; font-weight:700;">Register Here →</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rendered Concept Mockups (Desktop & Mobile) for Choice B -->
+      <div style="padding:28px 32px; background:#080C16; border-top:1px solid rgba(255,255,255,0.08);">
+        <h4 style="font-size:15px; font-weight:800; color:#fff; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+          <span>🎨</span> High-Resolution Photorealistic Concept Previews for Choice B:
+        </h4>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(480px, 1fr)); gap:24px;">
+          <!-- B1 Card Preview -->
+          <div style="background:#0B111E; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:18px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+              <span style="font-size:13px; font-weight:800; color:#38BDF8;">B1: Neural Health Intelligence Graph</span>
+              <span class="pill pill-cyan">Connected Nodes</span>
+            </div>
+            <img src="/previews/concept_b1_preview.jpg" alt="Choice B1 Preview" style="width:100%; border-radius:12px; border:1px solid rgba(255,255,255,0.1);" />
+            <p style="font-size:12px; color:#94A3B8; margin-top:10px;">
+              Deep obsidian background with glowing abstract neural intelligence knowledge graph and synaptic data connections.
+            </p>
+          </div>
+
+          <!-- B2 Card Preview -->
+          <div style="background:#0B111E; border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:18px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+              <span style="font-size:13px; font-weight:800; color:#2DD4BF;">B2: Vector Medical Data Flow Split</span>
+              <span class="pill pill-violet">Vector Pipeline</span>
+            </div>
+            <img src="/previews/concept_b2_preview.jpg" alt="Choice B2 Preview" style="width:100%; border-radius:12px; border:1px solid rgba(255,255,255,0.1);" />
+            <p style="font-size:12px; color:#94A3B8; margin-top:10px;">
+              Abstract vector medical documents flowing into structured cyan biomarker points and AI summary rings.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept-footer" style="background:#070B14;">
+        <div style="font-size:13px; color:#E2E8F0;">
+          Ready to implement Choice B? Choose your preferred background: <b>B1, B2, B3, B4, or B5</b>.
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="select-btn" onclick="copyChoice('B1 (Neural Graph)')">Implement B1 (Neural Graph) →</button>
+          <button class="select-btn" style="background:linear-gradient(135deg, #0284C7, #2563EB);" onclick="copyChoice('B2 (Vector Flow)')">Implement B2 (Vector Flow) →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==============================================================
+         CONCEPT A
+    ============================================================== -->
+    <article class="concept-card" id="concept-A">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge">A</div>
+          <div>
+            <h2 class="c-name">Concept A — Premium Digital Health</h2>
+            <p class="c-sub">High-tech healthcare SaaS • Deep obsidian navy • Glowing biometric telemetry</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Dark Glassmorphism</span>
+          <span class="pill pill-violet">Biometric Waves</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_a_preview_1791041867165.jpg" alt="Concept A Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Asymmetric floating frosted glass card against a deep cosmic darkspace with glowing biometric lines.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Obsidian Navy (#060B18), Radiant Cyan (#00F2FE), Emerald Biometric Glow (#10B981).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Plus Jakarta Sans with modern tracking and crisp tabular figures for security credentials.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Background cosmic veil fades to dark; card seamlessly expands to full viewport with thumb-friendly controls.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept A</b> (Premium Digital Health)</div>
+        <button class="select-btn" onclick="copyChoice('A')">Choose Concept A for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT B
+    ============================================================== -->
+    <article class="concept-card" id="concept-B">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #2563EB, #7C3AED);">B</div>
+          <div>
+            <h2 class="c-name">Concept B — Medical Intelligence</h2>
+            <p class="c-sub">Asymmetric data flow • OCR ingestion showcase • Structured knowledge graph</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-violet">Knowledge Graph</span>
+          <span class="pill pill-cyan">OCR Pipeline</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_b_preview_1791041904445.jpg" alt="Concept B Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Asymmetric Split: Left wing visualizes medical documents transforming into structured intelligence; right wing is an elevated, distraction-free auth portal.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Pitch Black / Slate (#0B0F19), Electric Cobalt (#2563EB), Violet Beam (#8B5CF6).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Inter Tight paired with JetBrains Mono for diagnostic pipeline tags and status indicators.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Knowledge graph collapses into a neat top diagnostic ticker while the login form takes primary focus.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept B</b> (Medical Intelligence)</div>
+        <button class="select-btn" onclick="copyChoice('B')">Choose Concept B for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT C
+    ============================================================== -->
+    <article class="concept-card" id="concept-C">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #059669, #0D9488);">C</div>
+          <div>
+            <h2 class="c-name">Concept C — Patient-First Human Health</h2>
+            <p class="c-sub">Warm organic calm • Psychological reassurance • Zero clinical anxiety</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Human Centered</span>
+          <span class="pill pill-amber">Soft Gradients</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_c_preview_1791041940631.jpg" alt="Concept C Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Centered organic card surrounded by warm alabaster lighting, natural cellular flow lines, and welcoming trust marks.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Warm Alabaster (#FBFBFD), Eucalyptus Sage (#059669), Calming Teal (#0D9488), Soft Cashmere.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Outfit — gentle curved geometric sans-serif that communicates warmth, empathy, and clarity.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Pill-shaped touch fields with soft tactile focus rings and clear single-tap role routing.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept C</b> (Patient-First)</div>
+        <button class="select-btn" onclick="copyChoice('C')">Choose Concept C for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT D
+    ============================================================== -->
+    <article class="concept-card" id="concept-D">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #475569, #0F172A);">D</div>
+          <div>
+            <h2 class="c-name">Concept D — Minimal Premium Modern SaaS</h2>
+            <p class="c-sub">Swiss typography • Pure whitespace discipline • Stripe / Linear / Apple Health feel</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Swiss Minimalist</span>
+          <span class="pill pill-violet">High Precision</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_d_preview_1791041984350.jpg" alt="Concept D Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Ultra-disciplined single column layout with generous negative space, hairline 1px borders, and zero decorative noise.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Pure Pearl White (#FFFFFF), Crisp Zinc Ink (#09090B), Electric Sapphire (#1D4ED8).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Inter with optical sizing and stark weight contrast (ExtraBold header + Light input labels).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Ultra-fast load sensation, instant input focus, native iOS/Android system feel.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept D</b> (Minimal Premium)</div>
+        <button class="select-btn" onclick="copyChoice('D')">Choose Concept D for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT E
+    ============================================================== -->
+    <article class="concept-card" id="concept-E">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #0284C7, #06B6D4);">E</div>
+          <div>
+            <h2 class="c-name">Concept E — Health Data Portal</h2>
+            <p class="c-sub">Synthesized health vault • Floating biomarker indicators • Telemetry entrance</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Data Vault</span>
+          <span class="pill pill-violet">Telemetry Geometry</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_e_preview_1791042039292.jpg" alt="Concept E Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">The login form is nestled inside ambient health data panels showing CBC metrics, HbA1c curves, and consultation preparation badges.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Dark Cyan Navy (#04121F), Aqua Marine (#06B6D4), Deep Sea Blue (#0284C7).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Space Grotesk headers with high-clarity sans-serif form inputs.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Surrounding data panels convert into a compact swipeable capability pill strip above the form.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept E</b> (Health Data Portal)</div>
+        <button class="select-btn" onclick="copyChoice('E')">Choose Concept E for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT F
+    ============================================================== -->
+    <article class="concept-card" id="concept-F">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #0D9488, #7C3AED);">F</div>
+          <div>
+            <h2 class="c-name">Concept F — Signature MediRegister Brand</h2>
+            <p class="c-sub">Heroic celestial emblem • Orbital halo rings • Cross-platform signature identity</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Signature Identity</span>
+          <span class="pill pill-violet">Orbital Halo</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_f_preview_1791042084992.jpg" alt="Concept F Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Grand brand centerpiece: Left hero architecture features the radiant celestial leaf & orb emblem with 3D orbital rings; right has an elevated glass auth portal.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Celestial Midnight Blue (#0F172A), Radiant Cyan Ring (#38BDF8), Bioluminescent Emerald (#10B981).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Cabinet Grotesk / Syne display with Plus Jakarta Sans body.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Heroic celestial orb anchors the top of the mobile viewport with a high-contrast auth card below.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept F</b> (Signature MediRegister)</div>
+        <button class="select-btn" onclick="copyChoice('F')">Choose Concept F for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT G
+    ============================================================== -->
+    <article class="concept-card" id="concept-G">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #10B981, #0EA5E9);">G</div>
+          <div>
+            <h2 class="c-name">Concept G — Bento Health Hub</h2>
+            <p class="c-sub">Modular Bento-Grid • Live OCR ingestion stats • HIPAA Vault &amp; Health Briefs</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Bento Grid System</span>
+          <span class="pill pill-amber">Modular Widgets</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_g_preview_1791042346929.jpg" alt="Concept G Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Modular Bento Box layout: The login card is the hero center tile, surrounded by live telemetry tiles (AI OCR 99.4% rate, 256-bit HIPAA vault, and longitudinal health briefs).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Dark Obsidian Glass (#060911), Electric Mint (#10B981), Sky Blue (#0EA5E9).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Plus Jakarta Sans with structured tabular figures.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Bento grid gracefully condenses: The login hero is pinned up front, with secondary telemetry widgets stacked below for quick inspection.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept G</b> (Bento Health Hub)</div>
+        <button class="select-btn" onclick="copyChoice('G')">Choose Concept G for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT H
+    ============================================================== -->
+    <article class="concept-card" id="concept-H">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #064E3B, #581C87);">H</div>
+          <div>
+            <h2 class="c-name">Concept H — Atmospheric Aurora Glass</h2>
+            <p class="c-sub">Fluid Nordic aurora mesh • Shifting emerald &amp; cyan luminescence • Frosted pod</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Fluid Aurora</span>
+          <span class="pill pill-violet">Nordic Serenity</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_h_preview_1791042368551.jpg" alt="Concept H Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">A fluid, shifting Nordic aurora wave of emerald, cyan, and violet light with a centered liquid frosted glass pod featuring high backdrop blur.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Deep Space Black (#020617), Nordic Emerald (#064E3B), Arctic Cyan (#06B6D4), Violet Glow (#581C87).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Clean, airy sans-serif with delicate letter spacing and high legibility.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">The fluid aurora mesh wraps the entire smartphone screen, creating an ultra-premium calming atmosphere.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept H</b> (Atmospheric Aurora)</div>
+        <button class="select-btn" onclick="copyChoice('H')">Choose Concept H for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT I
+    ============================================================== -->
+    <article class="concept-card" id="concept-I">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #0F172A, #0284C7);">I</div>
+          <div>
+            <h2 class="c-name">Concept I — Cyber-Medical Clinical OS</h2>
+            <p class="c-sub">Hospital workstation terminal • Real-time telemetry tickers • 256-bit encryption grid</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Clinical OS</span>
+          <span class="pill pill-violet">Diagnostic Console</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_i_preview_1791042395623.jpg" alt="Concept I Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Precision diagnostic console aesthetic: Carbon graphite grid background, HUD bracket corners, live diagnostic tickers, and high-contrast clinical console inputs.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Carbon Graphite (#080C14), Electric Diagnostic Cyan (#38BDF8), Mint Terminal (#34D399).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">JetBrains Mono paired with crisp technical sans-serif for mission-critical clarity.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">Monospace telemetry tags align at the top of the mobile screen like an advanced pocket diagnostic tool.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept I</b> (Cyber-Medical Clinical OS)</div>
+        <button class="select-btn" onclick="copyChoice('I')">Choose Concept I for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT J
+    ============================================================== -->
+    <article class="concept-card" id="concept-J">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #D4AF37, #181513);">J</div>
+          <div>
+            <h2 class="c-name">Concept J — Editorial Luxury Health</h2>
+            <p class="c-sub">Vogue / Stanford Medicine luxury • Warm alabaster manifesto • Dark espresso &amp; gold</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-amber">Executive Concierge</span>
+          <span class="pill pill-cyan">Editorial Serif</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_j_preview_1791042425338.jpg" alt="Concept J Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Asymmetric Split: Left side is warm stone alabaster featuring the editorial title "The architecture of human longevity"; right side is a deep espresso card with champagne gold hairline borders.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Warm Alabaster Stone (#F4F1EA), Dark Espresso Charcoal (#181513), Champagne Gold (#D4AF37).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Playfair Display / Fraunces editorial serif paired with understated Swiss sans-serif.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">The warm stone manifesto stacks elegantly above the espresso authentication container on mobile devices.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept J</b> (Editorial Luxury Health)</div>
+        <button class="select-btn" onclick="copyChoice('J')">Choose Concept J for Implementation →</button>
+      </div>
+    </article>
+
+    <!-- ==============================================================
+         CONCEPT K
+    ============================================================== -->
+    <article class="concept-card" id="concept-K">
+      <div class="concept-header">
+        <div class="c-title-grp">
+          <div class="c-letter-badge" style="background: linear-gradient(135deg, #10B981, #0284C7);">K</div>
+          <div>
+            <h2 class="c-name">Concept K — Dynamic Dual-State Portal</h2>
+            <p class="c-sub">Unified gateway • Interactive perspective toggle • Patient Sanctuary vs Clinician Command</p>
+          </div>
+        </div>
+        <div class="meta-pills">
+          <span class="pill pill-cyan">Perspective Toggle</span>
+          <span class="pill pill-violet">Adaptive Ambience</span>
+        </div>
+      </div>
+
+      <div class="mockup-display">
+        <img src="/previews/concept_k_preview_1791042457805.jpg" alt="Concept K Desktop and Mobile Preview" class="mockup-img" />
+        <p class="mockup-caption">DESKTOP (LEFT) &amp; MOBILE SMARTPHONE VIEW (RIGHT) — FULL PHOTOREALISTIC CONCEPT</p>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-item">
+          <span class="spec-label">Visual Architecture</span>
+          <span class="spec-value">Adaptive gateway with an interactive perspective toggle (Patient Sanctuary vs Clinician Command) that tailors the ambient tone while maintaining a single shared authentication entry.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Color System</span>
+          <span class="spec-value">Deep Bioluminescent Emerald (#070B14), Emerald Ring (#10B981), Cobalt Surge (#0284C7).</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Typography</span>
+          <span class="spec-value">Plus Jakarta Sans with dynamic state indicator pills and tailored microcopy.</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">Mobile Experience</span>
+          <span class="spec-value">The dual-state pill toggle sits comfortably under the thumb, letting users preview both patient and doctor interfaces seamlessly.</span>
+        </div>
+      </div>
+
+      <div class="concept-footer">
+        <div style="font-size:12px; color:#94A3B8;">Choice ID: <b>Concept K</b> (Dynamic Dual-State Portal)</div>
+        <button class="select-btn" onclick="copyChoice('K')">Choose Concept K for Implementation →</button>
+      </div>
+    </article>
+
+  </main>
+
+  <script>
+    function copyChoice(letter) {
+      alert('Selected ' + letter + '! Please reply with "' + letter + '" in the chat to begin implementation.');
+    }
+
+    function setChoiceBTheme(num) {
+      document.querySelectorAll('.b-tab-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('btn-theme-' + num);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const stage = document.getElementById('b-canvas-stage');
+      const isMobile = stage.classList.contains('mobile-mode');
+      stage.className = 'b-canvas b-theme-' + num + (isMobile ? ' mobile-mode' : '');
+    }
+
+    function setLeftPane(num) {
+      document.querySelectorAll('#btn-opt-1, #btn-opt-2, #btn-opt-3, #btn-opt-4, #btn-opt-5').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.getElementById('btn-opt-' + num);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      document.querySelectorAll('.left-opt-pane').forEach(p => p.classList.remove('active'));
+      const targetPane = document.getElementById('pane-opt-' + num);
+      if (targetPane) targetPane.classList.add('active');
+    }
+
+    function setChoiceBViewport(mode) {
+      const stage = document.getElementById('b-canvas-stage');
+      const deskBtn = document.getElementById('b-btn-desk');
+      const mobBtn = document.getElementById('b-btn-mob');
+
+      if (mode === 'mobile') {
+        stage.classList.add('mobile-mode');
+        mobBtn.classList.add('active');
+        deskBtn.classList.remove('active');
+      } else {
+        stage.classList.remove('mobile-mode');
+        deskBtn.classList.add('active');
+        mobBtn.classList.remove('active');
+      }
+    }
+
+    function togglePassVisibility() {
+      const field = document.getElementById('b-password-field');
+      if (field.type === 'password') {
+        field.type = 'text';
+      } else {
+        field.type = 'password';
+      }
+    }
+
+    // Update active pill on scroll
+    window.addEventListener('scroll', () => {
+      const cards = document.querySelectorAll('.concept-card, .b-featured-hero');
+      const pills = document.querySelectorAll('.c-pill');
+      let current = '';
+
+      cards.forEach(card => {
+        const top = card.offsetTop - 180;
+        if (window.pageYOffset >= top) {
+          current = card.getAttribute('id');
+        }
+      });
+
+      pills.forEach(pill => {
+        pill.classList.remove('active');
+        if (pill.getAttribute('href') === '#' + current) {
+          pill.classList.add('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

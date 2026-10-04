@@ -48,14 +48,21 @@ export default function DoctorPatients() {
 
   if (!doctor) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-500">
-        Loading patients...
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0E14] text-slate-400">
+        <div className="flex items-center gap-3">
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+          <span>Loading patient index...</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="relative flex min-h-screen bg-ambient-canvas text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-200">
+      {/* Ambient background glows */}
+      <div className="pointer-events-none fixed -top-40 right-1/4 h-96 w-96 rounded-full bg-emerald-500/5 blur-[120px]" />
+      <div className="pointer-events-none fixed top-1/2 -left-40 h-96 w-96 rounded-full bg-cyan-500/5 blur-[140px]" />
+
       <DoctorSidebar />
 
       <div className="min-w-0 flex-1">
@@ -63,20 +70,22 @@ export default function DoctorPatients() {
 
         <main className="mx-auto max-w-7xl p-5 md:p-8">
           <section>
-            <p className="text-sm font-semibold text-emerald-600">PATIENTS</p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 tracking-wider uppercase mb-2">
+              Clinical Directory
+            </div>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
               Find a Patient
             </h1>
 
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-sm text-slate-400 max-w-2xl">
               Search by patient ID, name, or phone number, then open the
               patient overview or the medical-record workflow.
             </p>
           </section>
 
-          {/* Search */}
-          <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+          {/* Search box */}
+          <section className="mt-6 rounded-2xl border border-white/[0.08] bg-[#131722]/90 backdrop-blur-xl p-6 shadow-2xl">
             <div className="flex max-w-2xl flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <Search
@@ -92,15 +101,15 @@ export default function DoctorPatients() {
                       search();
                     }
                   }}
-                  placeholder="Patient ID, name, or phone"
-                  className="h-12 w-full rounded-xl border border-slate-300 pl-11 pr-4 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                  placeholder="Patient ID, name, or phone number..."
+                  className="h-12 w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
 
               <button
                 onClick={search}
                 disabled={loading}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-400 glow-emerald-sm disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Search size={18} />
                 {loading ? "Searching..." : "Search"}
@@ -108,8 +117,8 @@ export default function DoctorPatients() {
             </div>
 
             {error && (
-              <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-                <AlertCircle size={20} className="mt-0.5 shrink-0" />
+              <div className="mt-5 flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-rose-300">
+                <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-400" />
                 <p className="text-sm font-medium">{error}</p>
               </div>
             )}
@@ -119,30 +128,37 @@ export default function DoctorPatients() {
           {searched && !error && (
             <section className="mt-6">
               {loading ? (
-                <div className="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
-                  Searching patients...
+                <div className="rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center text-slate-400">
+                  <div className="mx-auto mb-3 h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                  <p className="text-sm">Searching patient database...</p>
                 </div>
               ) : patients.length === 0 ? (
-                <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-                  <p className="text-lg font-semibold text-slate-800">
+                <div className="rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center shadow-lg">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#0E121B] text-slate-500">
+                    <User size={24} />
+                  </div>
+                  <p className="text-lg font-semibold text-white">
                     No patients found
                   </p>
-                  <p className="mt-2 text-sm text-slate-500">
+                  <p className="mt-2 text-sm text-slate-400">
                     Try a different name, patient ID, or phone number.
                   </p>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-                  <div className="border-b border-slate-100 px-6 py-4">
-                    <h2 className="font-bold text-slate-900">
+                <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#131722] shadow-2xl">
+                  <div className="border-b border-white/[0.06] bg-[#0E121B]/80 px-6 py-4 flex items-center justify-between">
+                    <h2 className="font-semibold text-white text-sm">
                       {patients.length}{" "}
                       {patients.length === 1 ? "patient" : "patients"} found
                     </h2>
+                    <span className="text-xs text-slate-500">
+                      Synchronized with Central Registry
+                    </span>
                   </div>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left">
-                      <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                      <thead className="border-b border-white/[0.06] bg-[#0B0E14]/60 text-xs uppercase tracking-wider text-slate-400">
                         <tr>
                           <th className="px-6 py-4">Patient</th>
                           <th className="px-6 py-4">Gender</th>
@@ -152,53 +168,59 @@ export default function DoctorPatients() {
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-white/[0.06]">
                         {patients.map((patient) => (
                           <tr
                             key={patient.patientId}
-                            className="transition hover:bg-slate-50"
+                            className="transition-colors hover:bg-white/[0.02]"
                           >
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-3">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                                   <User size={18} />
                                 </span>
 
                                 <div>
-                                  <p className="font-semibold text-slate-800">
+                                  <p className="font-medium text-white">
                                     {patient.fullName}
                                   </p>
-                                  <p className="text-xs text-slate-500">
+                                  <p className="text-xs text-slate-500 font-mono">
                                     PT-{patient.patientId}
                                   </p>
                                 </div>
                               </div>
                             </td>
 
-                            <td className="px-6 py-4 text-sm text-slate-600">
-                              {patient.gender || "-"}
+                            <td className="px-6 py-4 text-sm text-slate-300">
+                              {patient.gender || "—"}
                             </td>
 
-                            <td className="px-6 py-4 text-sm text-slate-600">
-                              {patient.bloodGroup || "-"}
+                            <td className="px-6 py-4 text-sm text-slate-300">
+                              {patient.bloodGroup ? (
+                                <span className="inline-flex items-center rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-300">
+                                  {patient.bloodGroup}
+                                </span>
+                              ) : (
+                                "—"
+                              )}
                             </td>
 
-                            <td className="px-6 py-4 text-sm text-slate-600">
-                              {patient.phone || "-"}
+                            <td className="px-6 py-4 text-sm text-slate-400 font-mono">
+                              {patient.phone || "—"}
                             </td>
 
                             <td className="px-6 py-4">
                               <div className="flex flex-wrap items-center justify-end gap-2">
                                 <Link
                                   to={`/doctor/patients/${patient.patientId}`}
-                                  className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+                                  className="rounded-lg border border-white/[0.1] bg-[#0E121B] px-3.5 py-2 text-xs font-semibold text-slate-300 transition-all hover:border-white/[0.25] hover:text-white"
                                 >
                                   Overview
                                 </Link>
 
                                 <Link
                                   to={`/doctor/medical-records?patientId=${patient.patientId}`}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition-all hover:bg-emerald-400 glow-emerald-sm"
                                 >
                                   <FolderOpen size={14} />
                                   Medical Records

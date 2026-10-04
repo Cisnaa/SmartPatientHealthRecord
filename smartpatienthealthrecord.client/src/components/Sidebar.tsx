@@ -10,7 +10,6 @@ import {
   Settings,
   CircleHelp,
   LogOut,
-  Sparkles,
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -25,21 +24,25 @@ export default function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-[#090C13] border-r border-white/5 text-slate-200 z-30">
       {/* Brand Header */}
-      <div className="border-b border-white/5 px-6 py-5">
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-600 text-white shadow-lg glow-emerald-sm">
-            <Sparkles size={18} />
-            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+      <div className="border-b border-white/5 px-5 py-4">
+        <NavLink to="/dashboard" className="flex items-center gap-3 group">
+          <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-cyan-500/30 bg-[#070A11] shadow-lg glow-cyan-sm transition duration-200 group-hover:border-cyan-400/60 group-hover:scale-105">
+            <img
+              src="/mediregister-icon.png"
+              alt="MediRegister Emblem"
+              className="h-full w-full object-cover scale-110"
+            />
           </div>
-          <div>
-            <h1 className="text-lg font-black tracking-tight text-white flex items-center gap-1.5">
-              MediRegister
+          <div className="min-w-0">
+            <h1 className="text-base font-black tracking-tight text-white flex items-center leading-none">
+              <span>Medi</span>
+              <span className="text-cyan-400">Register</span>
             </h1>
-            <p className="text-[11px] font-medium tracking-wide text-emerald-400/90 uppercase">
+            <p className="mt-1 text-[9.5px] font-bold tracking-widest text-cyan-300/80 uppercase font-mono">
               Health Intelligence
             </p>
           </div>
-        </div>
+        </NavLink>
       </div>
 
       {/* Navigation Menu */}

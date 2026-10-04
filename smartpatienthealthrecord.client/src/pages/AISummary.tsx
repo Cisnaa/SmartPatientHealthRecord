@@ -4,7 +4,6 @@ import {
   AlertTriangle,
   Brain,
   FileText,
-  Sparkles,
   TestTube,
   Download,
   Loader2,
@@ -188,8 +187,12 @@ export default function AISummary({ patient: initialPatient }: Props) {
             <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white shadow-lg glow-emerald-sm">
-                  <Sparkles size={22} />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-cyan-500/30 bg-[#070A11] shadow-lg glow-cyan-sm p-1">
+                  <img
+                    src="/mediregister-icon.png"
+                    alt="MediRegister"
+                    className="h-full w-full object-contain"
+                  />
                 </div>
                 <div>
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">

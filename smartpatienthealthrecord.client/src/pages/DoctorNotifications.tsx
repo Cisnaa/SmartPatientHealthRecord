@@ -102,7 +102,11 @@ export default function DoctorNotifications() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50">
+    <div className="relative flex h-screen bg-ambient-canvas text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-200">
+      {/* Ambient background glows */}
+      <div className="pointer-events-none fixed -top-40 right-1/4 h-96 w-96 rounded-full bg-emerald-500/5 blur-[120px]" />
+      <div className="pointer-events-none fixed top-1/2 -left-40 h-96 w-96 rounded-full bg-cyan-500/5 blur-[140px]" />
+
       <DoctorSidebar />
 
       <div className="flex flex-1 flex-col overflow-auto">
@@ -113,10 +117,13 @@ export default function DoctorNotifications() {
             {/* Header */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 tracking-wider uppercase mb-2">
+                  System Alerts
+                </div>
+                <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
                   Doctor Notifications
                 </h1>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-400">
                   Patient appointment requests, schedule cancellations, and medical updates.
                 </p>
               </div>
@@ -125,16 +132,16 @@ export default function DoctorNotifications() {
                 <button
                   type="button"
                   onClick={handleMarkAllAsRead}
-                  className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-[#131722] px-4 py-2.5 text-xs font-semibold text-slate-200 shadow-sm transition hover:border-white/[0.25] hover:text-white"
                 >
-                  <CheckCheck className="h-4 w-4 text-emerald-600" />
+                  <CheckCheck className="h-4 w-4 text-emerald-400" />
                   Mark all as read
                 </button>
               )}
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] pb-3">
               {(["All", "Unread", "Medical", "Appointments"] as FilterType[]).map((tab) => {
                 const count =
                   tab === "All"
@@ -150,16 +157,16 @@ export default function DoctorNotifications() {
                     key={tab}
                     type="button"
                     onClick={() => setFilter(tab)}
-                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
+                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition ${
                       filter === tab
-                        ? "bg-emerald-600 text-white shadow-sm"
-                        : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                        ? "bg-emerald-500 text-slate-950 font-semibold shadow-lg shadow-emerald-500/20 glow-emerald-sm"
+                        : "border border-white/[0.08] bg-[#131722] text-slate-400 hover:text-white hover:border-white/[0.16]"
                     }`}
                   >
                     <span>{tab}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        filter === tab ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-500"
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        filter === tab ? "bg-slate-950/20 text-slate-950" : "bg-white/[0.06] text-slate-400"
                       }`}
                     >
                       {count}
@@ -171,29 +178,29 @@ export default function DoctorNotifications() {
 
             {/* Content List */}
             {loading ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center text-slate-400">
                 <Bell className="mx-auto h-8 w-8 animate-bounce text-emerald-400" />
                 <p className="mt-3 text-sm">Loading doctor notifications...</p>
               </div>
             ) : error ? (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700">
+              <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-6 text-center text-rose-300">
                 <p>{error}</p>
                 <button
                   onClick={fetchNotifications}
-                  className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white"
+                  className="mt-3 rounded-lg bg-rose-500 px-4 py-2 text-xs font-semibold text-white"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredNotifications.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center shadow-xl">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#0E121B] text-emerald-400">
                   <CheckCircle2 size={28} />
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-slate-800">
+                <h3 className="mt-4 text-base font-semibold text-white">
                   No {filter !== "All" ? filter.toLowerCase() : ""} notifications found
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-400">
                   All caught up! Real notifications will appear when patients request or update appointments.
                 </p>
               </div>
@@ -203,14 +210,14 @@ export default function DoctorNotifications() {
                   <div
                     key={notif.notificationId}
                     onClick={() => handleNavigate(notif)}
-                    className={`group relative flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-5 transition hover:shadow-md ${
+                    className={`group relative flex cursor-pointer items-start justify-between gap-4 rounded-2xl border p-5 transition hover:border-white/[0.2] ${
                       !notif.isRead
-                        ? "border-emerald-200 bg-emerald-50/30"
-                        : "border-slate-200 bg-white"
+                        ? "border-emerald-500/30 bg-[#131722] shadow-lg shadow-emerald-500/5"
+                        : "border-white/[0.06] bg-[#0E121B]/80 hover:bg-[#0E121B]"
                     }`}
                   >
                     <div className="flex items-start gap-4">
-                      <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100">
+                      <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-[#0E121B]">
                         {getIcon(notif.type)}
                       </div>
 
@@ -218,31 +225,31 @@ export default function DoctorNotifications() {
                         <div className="flex items-center gap-2">
                           <h4
                             className={`text-base ${
-                              !notif.isRead ? "font-bold text-slate-900" : "font-medium text-slate-800"
+                              !notif.isRead ? "font-bold text-white" : "font-medium text-slate-300"
                             }`}
                           >
                             {notif.title}
                           </h4>
                           {!notif.isRead && (
-                            <span className="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                            <span className="inline-flex items-center rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400">
                               New
                             </span>
                           )}
                         </div>
 
-                        <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                        <p className="mt-1 text-sm text-slate-300 leading-relaxed">
                           {notif.message}
                         </p>
 
-                        <div className="mt-2.5 flex items-center gap-4 text-xs text-slate-400">
-                          <span className="inline-flex items-center gap-1">
+                        <div className="mt-2.5 flex items-center gap-4 text-xs text-slate-500">
+                          <span className="inline-flex items-center gap-1 font-mono">
                             <Clock size={12} />
                             {new Date(notif.createdAt).toLocaleString(undefined, {
                               dateStyle: "medium",
                               timeStyle: "short",
                             })}
                           </span>
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                          <span className="rounded-md border border-white/[0.06] bg-white/[0.04] px-2 py-0.5 font-medium text-slate-400">
                             {notif.type}
                           </span>
                         </div>
@@ -254,7 +261,7 @@ export default function DoctorNotifications() {
                         <button
                           type="button"
                           onClick={(e) => handleMarkAsRead(notif.notificationId, e)}
-                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+                          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20"
                         >
                           Mark as read
                         </button>

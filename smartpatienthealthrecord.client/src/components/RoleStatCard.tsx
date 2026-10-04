@@ -9,19 +9,23 @@ interface RoleStatCardProps {
 }
 
 const tones = {
-  indigo: "bg-indigo-50 text-indigo-600 ring-indigo-100",
-  emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
-  blue: "bg-blue-50 text-blue-600 ring-blue-100",
+  indigo: "bg-indigo-500/10 text-indigo-400 border border-indigo-500/25 glow-violet-sm",
+  emerald: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 glow-emerald-sm",
+  blue: "bg-sky-500/10 text-sky-400 border border-sky-500/25 glow-cyan-sm",
 };
 
 export default function RoleStatCard({ title, value, detail, icon: Icon, tone }: RoleStatCardProps) {
   return (
-    <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <article className="rounded-2xl border border-white/[0.08] bg-[#131722] p-5 shadow-sm transition-all duration-200 hover:border-white/[0.16] hover:bg-[#161B28]">
       <div className="flex items-start justify-between gap-4">
-        <div><p className="text-sm font-medium text-slate-500">{title}</p><p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{value}</p></div>
-        <span className={`rounded-xl p-3 ring-1 ${tones[tone]}`}><Icon size={21} /></span>
+        <div>
+          <p className="text-[11px] font-bold text-slate-400 tracking-wider uppercase font-mono">{title}</p>
+          <p className="mt-2 text-2xl font-black tracking-tight text-white">{value}</p>
+        </div>
+        <span className={`rounded-xl p-3 shadow-sm ${tones[tone]}`}><Icon size={20} /></span>
       </div>
-      <p className="mt-3 text-xs text-slate-500">{detail}</p>
+      <p className="mt-3 text-xs text-slate-400">{detail}</p>
     </article>
   );
 }
+

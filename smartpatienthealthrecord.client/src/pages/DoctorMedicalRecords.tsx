@@ -806,26 +806,26 @@ export default function DoctorMedicalRecords() {
   const getTestStatusClass = (status: string) => {
     switch (status.toLowerCase()) {
       case "high":
-        return "bg-red-100 text-red-700";
+        return "bg-rose-500/15 text-rose-300 border border-rose-500/25";
       case "low":
-        return "bg-orange-100 text-orange-700";
+        return "bg-amber-500/15 text-amber-300 border border-amber-500/25";
       case "normal":
-        return "bg-green-100 text-green-700";
+        return "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-white/[0.06] text-slate-300 border border-white/[0.08]";
     }
   };
 
   const getDocumentStatusClass = (status: string) => {
     switch (status.toLowerCase()) {
       case "completed":
-        return "bg-green-100 text-green-700";
+        return "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
       case "failed":
-        return "bg-red-100 text-red-700";
+        return "bg-rose-500/15 text-rose-300 border border-rose-500/25";
       case "processing":
-        return "bg-blue-100 text-blue-700";
+        return "bg-sky-500/15 text-sky-300 border border-sky-500/25";
       default:
-        return "bg-yellow-100 text-yellow-700";
+        return "bg-amber-500/15 text-amber-300 border border-amber-500/25";
     }
   };
 
@@ -834,7 +834,11 @@ export default function DoctorMedicalRecords() {
   // =========================================================
 
   return (
-    <div className="flex h-screen bg-slate-100">
+    <div className="relative flex h-screen bg-ambient-canvas text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-200">
+      {/* Ambient background glows */}
+      <div className="pointer-events-none fixed -top-40 right-1/4 h-96 w-96 rounded-full bg-emerald-500/5 blur-[120px]" />
+      <div className="pointer-events-none fixed top-1/2 -left-40 h-96 w-96 rounded-full bg-cyan-500/5 blur-[140px]" />
+
       <DoctorSidebar />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-auto">
@@ -843,15 +847,15 @@ export default function DoctorMedicalRecords() {
         <main className="mx-auto w-full max-w-6xl p-6 md:p-8">
           {/* HEADER */}
           <div className="mb-8">
-            <p className="text-sm font-semibold text-emerald-600">
-              CLINICAL WORKFLOW
-            </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 tracking-wider uppercase mb-2">
+              Clinical Workflow
+            </div>
 
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-              Medical Records
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
+              Medical Records & OCR
             </h1>
 
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-sm text-slate-400 max-w-2xl">
               Search patients, review their history, record consultations,
               upload medical documents, run OCR and view extracted results and
               AI summaries.
@@ -859,22 +863,22 @@ export default function DoctorMedicalRecords() {
           </div>
 
           {/* SEARCH */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#131722]/90 backdrop-blur-xl p-6 shadow-2xl">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                 <Search size={22} />
               </div>
 
               <div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-xl font-bold text-white">
                   Find Patient
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-slate-400">
                   Enter the patient's numeric ID, or use the{" "}
                   <Link
                     to="/doctor/patients"
-                    className="font-semibold text-emerald-700 hover:underline"
+                    className="font-semibold text-emerald-400 hover:underline"
                   >
                     Patients
                   </Link>{" "}
@@ -895,13 +899,13 @@ export default function DoctorMedicalRecords() {
                     searchRecords();
                   }
                 }}
-                className="h-11 flex-1 rounded-xl border border-slate-300 px-4 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                className="h-11 flex-1 rounded-xl border border-white/[0.1] bg-[#0B0E14] px-4 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
               />
 
               <button
                 onClick={searchRecords}
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-400 glow-emerald-sm disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Search size={18} />
                 {loading ? "Searching..." : "Search"}
@@ -911,24 +915,24 @@ export default function DoctorMedicalRecords() {
 
           {/* MESSAGES */}
           {error && (
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-              <AlertCircle size={20} className="mt-0.5 shrink-0" />
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-rose-300">
+              <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-400" />
               <p className="text-sm font-medium">{error}</p>
             </div>
           )}
 
           {success && (
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-700">
-              <CheckCircle2 size={20} className="mt-0.5 shrink-0" />
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-emerald-300">
+              <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-400" />
               <p className="text-sm font-medium">{success}</p>
             </div>
           )}
 
           {/* LOADING */}
           {loading && (
-            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
-              <p className="mt-4 text-sm text-slate-500">
+            <div className="mt-8 rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center text-slate-400 shadow-xl">
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+              <p className="mt-4 text-sm text-slate-400">
                 Loading patient information...
               </p>
             </div>
@@ -938,19 +942,19 @@ export default function DoctorMedicalRecords() {
           {searched && !loading && patient && (
             <>
               {/* PATIENT INFORMATION */}
-              <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-200 bg-slate-50 px-6 py-5">
+              <div className="mt-8 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#131722] shadow-2xl">
+                <div className="border-b border-white/[0.06] bg-[#0E121B]/80 px-6 py-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                         <User size={24} />
                       </div>
 
                       <div>
-                        <h2 className="text-xl font-bold text-slate-900">
+                        <h2 className="text-xl font-bold text-white">
                           Patient Information
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-xs text-slate-400 font-mono">
                           {getPatientCode()}
                         </p>
                       </div>
@@ -958,7 +962,7 @@ export default function DoctorMedicalRecords() {
 
                     <Link
                       to={`/doctor/patients/${patient.patientId}/trends`}
-                      className="inline-flex items-center gap-2 self-start rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-100 sm:self-auto"
+                      className="inline-flex items-center gap-2 self-start rounded-xl border border-indigo-500/30 bg-indigo-500/15 px-4 py-2.5 text-xs font-semibold text-indigo-300 shadow-sm transition hover:bg-indigo-500/25 sm:self-auto"
                     >
                       <TrendingUp size={16} />
                       <span>View Health Trends</span>
@@ -1008,11 +1012,11 @@ export default function DoctorMedicalRecords() {
               {/* MEDICAL HISTORY */}
               <div className="mb-4 mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold text-slate-900">
+                  <h2 className="text-2xl font-bold text-white">
                     Medical History
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Medical records of {patient.fullName}.
+                  <p className="mt-1 text-sm text-slate-400">
+                    Clinical consultation records of {patient.fullName}.
                   </p>
                 </div>
 
@@ -1022,7 +1026,7 @@ export default function DoctorMedicalRecords() {
                     setSuccess("");
                     setShowForm(true);
                   }}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-400 glow-emerald-sm"
                 >
                   <Plus size={18} />
                   New Consultation
@@ -1033,16 +1037,16 @@ export default function DoctorMedicalRecords() {
               {showForm && (
                 <form
                   onSubmit={handleCreateRecord}
-                  className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  className="mb-8 rounded-2xl border border-white/[0.08] bg-[#131722] p-6 shadow-2xl"
                 >
                   <div className="mb-6 flex items-start justify-between">
                     <div>
-                      <h3 className="text-xl font-bold text-slate-900">
+                      <h3 className="text-xl font-bold text-white">
                         New Consultation
                       </h3>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-slate-400">
                         Patient:{" "}
-                        <span className="font-semibold text-emerald-600">
+                        <span className="font-semibold text-emerald-400 font-mono">
                           {getPatientCode()}
                         </span>{" "}
                         — {patient.fullName}
@@ -1052,7 +1056,7 @@ export default function DoctorMedicalRecords() {
                     <button
                       type="button"
                       onClick={closeForm}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                      className="rounded-lg p-2 text-slate-400 hover:bg-white/[0.06] hover:text-white transition"
                     >
                       <X size={20} />
                     </button>
@@ -1060,54 +1064,54 @@ export default function DoctorMedicalRecords() {
 
                   <div className="grid gap-5">
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        Diagnosis <span className="text-red-500">*</span>
+                      <label className="mb-2 block text-sm font-semibold text-slate-200">
+                        Diagnosis <span className="text-rose-400">*</span>
                       </label>
                       <input
                         name="diagnosis"
                         value={formData.diagnosis}
                         onChange={handleChange}
-                        placeholder="Enter diagnosis"
+                        placeholder="Enter primary clinical diagnosis..."
                         required
-                        className="h-11 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="h-11 w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] px-4 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
+                      <label className="mb-2 block text-sm font-semibold text-slate-200">
                         Symptoms
                       </label>
                       <textarea
                         name="symptoms"
                         value={formData.symptoms}
                         onChange={handleChange}
-                        placeholder="Enter patient symptoms"
+                        placeholder="Enter reported patient symptoms..."
                         rows={4}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] p-4 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        Clinical Notes
+                      <label className="mb-2 block text-sm font-semibold text-slate-200">
+                        Clinical Notes & Treatment Plan
                       </label>
                       <textarea
                         name="notes"
                         value={formData.notes}
                         onChange={handleChange}
-                        placeholder="Enter consultation notes"
+                        placeholder="Enter consultation notes, prescriptions, follow-up instructions..."
                         rows={4}
-                        className="w-full rounded-xl border border-slate-300 px-3 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                        className="w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] p-4 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
                       />
                     </div>
                   </div>
 
-                  <div className="mt-7 flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+                  <div className="mt-7 flex flex-col-reverse gap-3 border-t border-white/[0.06] pt-5 sm:flex-row sm:justify-end">
                     <button
                       type="button"
                       onClick={closeForm}
                       disabled={saving}
-                      className="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      className="rounded-xl border border-white/[0.1] bg-[#0E121B] px-5 py-3 font-semibold text-slate-300 hover:bg-white/[0.05] disabled:opacity-50 transition"
                     >
                       Cancel
                     </button>
@@ -1115,7 +1119,7 @@ export default function DoctorMedicalRecords() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400 glow-emerald-sm disabled:cursor-not-allowed disabled:opacity-50 transition"
                     >
                       {saving && <Loader2 size={16} className="animate-spin" />}
                       {saving ? "Saving..." : "Save Consultation"}
@@ -1125,19 +1129,19 @@ export default function DoctorMedicalRecords() {
               )}
 
               {/* MEDICAL HISTORY TABLE */}
-              <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-200 px-6 py-5">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#131722] shadow-2xl overflow-hidden">
+                <div className="border-b border-white/[0.06] bg-[#0E121B]/80 px-6 py-5">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-bold text-slate-900">
+                      <h3 className="font-bold text-white text-base">
                         Consultation Records
                       </h3>
-                      <p className="mt-1 text-sm text-slate-500">
-                        Previous medical records
+                      <p className="mt-1 text-sm text-slate-400">
+                        Previous medical consultations
                       </p>
                     </div>
 
-                    <div className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                    <div className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
                       {records.length}{" "}
                       {records.length === 1 ? "Record" : "Records"}
                     </div>
@@ -1145,56 +1149,58 @@ export default function DoctorMedicalRecords() {
                 </div>
 
                 {recordsLoading ? (
-                  <div className="p-10 text-center">
-                    <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
-                    <p className="mt-3 text-sm text-slate-500">
+                  <div className="p-12 text-center">
+                    <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                    <p className="mt-3 text-sm text-slate-400">
                       Loading records...
                     </p>
                   </div>
                 ) : records.length === 0 ? (
-                  <div className="p-10 text-center">
-                    <div className="text-5xl">📁</div>
-                    <h3 className="mt-4 text-xl font-bold text-slate-900">
+                  <div className="p-12 text-center">
+                    <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.08] bg-[#0E121B] text-slate-500">
+                      <FileText size={24} />
+                    </div>
+                    <h3 className="mt-4 text-lg font-semibold text-white">
                       No medical records available
                     </h3>
-                    <p className="mt-2 text-sm text-slate-500">
-                      This patient does not have any medical records yet.
+                    <p className="mt-2 text-sm text-slate-400">
+                      This patient does not have any recorded consultations yet.
                     </p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-left">
-                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        <tr className="border-b border-white/[0.06] bg-[#0B0E14]/60 text-left">
+                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Date
                           </th>
-                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Diagnosis
                           </th>
-                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Symptoms
                           </th>
-                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Doctor
                           </th>
-                          <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="px-6 py-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Action
                           </th>
                         </tr>
                       </thead>
 
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-white/[0.06]">
                         {records.map((record) => (
                           <tr
                             key={record.medicalRecordId}
-                            className="transition hover:bg-slate-50"
+                            className="transition-colors hover:bg-white/[0.02]"
                           >
                             <td className="px-6 py-4">
-                              <p className="text-sm font-medium text-slate-800">
+                              <p className="text-sm font-medium text-white">
                                 {new Date(record.createdAt).toLocaleDateString()}
                               </p>
-                              <p className="mt-1 text-xs text-slate-400">
+                              <p className="mt-1 text-xs text-slate-500">
                                 {new Date(record.createdAt).toLocaleTimeString(
                                   [],
                                   { hour: "2-digit", minute: "2-digit" }
@@ -1203,19 +1209,19 @@ export default function DoctorMedicalRecords() {
                             </td>
 
                             <td className="px-6 py-4">
-                              <p className="max-w-xs text-sm font-semibold text-slate-800">
+                              <p className="max-w-xs text-sm font-semibold text-white">
                                 {record.diagnosis}
                               </p>
                             </td>
 
                             <td className="px-6 py-4">
-                              <p className="max-w-xs truncate text-sm text-slate-600">
-                                {record.symptoms || "-"}
+                              <p className="max-w-xs truncate text-sm text-slate-300">
+                                {record.symptoms || "—"}
                               </p>
                             </td>
 
                             <td className="px-6 py-4">
-                              <p className="text-sm text-slate-700">
+                              <p className="text-sm text-slate-300 font-medium">
                                 {record.doctorName}
                               </p>
                             </td>
@@ -1224,9 +1230,9 @@ export default function DoctorMedicalRecords() {
                               <div className="flex items-center justify-end gap-2">
                                 <button
                                   onClick={() => setSelectedRecord(record)}
-                                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300 transition-all hover:bg-emerald-500/20"
                                 >
-                                  <Eye size={15} />
+                                  <Eye size={14} />
                                   View
                                 </button>
 
@@ -1241,16 +1247,16 @@ export default function DoctorMedicalRecords() {
                                   }
                                   aria-label="Delete medical record"
                                   title="Delete medical record"
-                                  className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                  className="inline-flex items-center justify-center rounded-lg border border-rose-500/20 bg-rose-500/10 p-2 text-rose-400 transition-all hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   {deletingId ===
                                   record.medicalRecordId ? (
                                     <Loader2
-                                      size={15}
+                                      size={14}
                                       className="animate-spin"
                                     />
                                   ) : (
-                                    <Trash2 size={15} />
+                                    <Trash2 size={14} />
                                   )}
                                 </button>
                               </div>
@@ -1267,10 +1273,10 @@ export default function DoctorMedicalRecords() {
               <div className="mt-8">
                 <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 className="text-2xl font-bold text-slate-900">
-                      Medical Documents
+                    <h2 className="text-2xl font-bold text-white">
+                      Medical Documents & OCR
                     </h2>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-slate-400">
                       Upload lab reports or prescriptions, run OCR and review
                       extracted results.
                     </p>
@@ -1281,26 +1287,26 @@ export default function DoctorMedicalRecords() {
                 <form
                   id="medical-documents-upload"
                   onSubmit={handleUploadDocument}
-                  className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                  className="rounded-2xl border border-white/[0.08] bg-[#131722] p-6 shadow-2xl"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                       <Upload size={22} />
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900">
+                      <h3 className="text-lg font-bold text-white">
                         Upload Medical Document
                       </h3>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-slate-400">
                         PDF, JPG, JPEG or PNG · Maximum 10 MB
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50">
-                      <Upload size={18} className="text-emerald-600 shrink-0" />
+                    <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-white/[0.15] bg-[#0B0E14] px-4 py-3 text-sm text-slate-300 transition hover:border-emerald-500/50 hover:bg-[#0E121B]">
+                      <Upload size={18} className="text-emerald-400 shrink-0" />
                       <span className="truncate">
                         {selectedFile
                           ? `${selectedFile.name} (${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB)`
@@ -1319,7 +1325,7 @@ export default function DoctorMedicalRecords() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#0E121B] px-5 py-3 text-sm font-semibold text-slate-200 hover:border-white/[0.2] transition"
                       >
                         <Upload size={16} />
                         Browse File
@@ -1329,7 +1335,7 @@ export default function DoctorMedicalRecords() {
                         <button
                           type="button"
                           onClick={() => setShowNewFilePreview(true)}
-                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#0E121B] px-4 py-3 text-sm font-semibold text-slate-200 hover:border-white/[0.2]"
                         >
                           <Eye size={16} />
                           Preview
@@ -1338,7 +1344,7 @@ export default function DoctorMedicalRecords() {
                         <button
                           type="button"
                           onClick={removeSelectedFile}
-                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-[#0E121B] px-4 py-3 text-sm font-semibold text-rose-300 hover:bg-rose-500/10"
                         >
                           <X size={16} />
                           Remove
@@ -1347,7 +1353,7 @@ export default function DoctorMedicalRecords() {
                         <button
                           type="submit"
                           disabled={uploading}
-                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 shadow-sm"
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 glow-emerald-sm disabled:opacity-60 shadow-lg shadow-emerald-500/20"
                         >
                           {uploading && (
                             <Loader2 size={16} className="animate-spin" />
@@ -1360,41 +1366,41 @@ export default function DoctorMedicalRecords() {
                 </form>
 
                 {/* DOCUMENT LIST */}
-                <div className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+                <div className="mt-6 rounded-2xl border border-white/[0.08] bg-[#131722] shadow-2xl overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0E121B]/80 px-6 py-5">
                     <div className="flex items-center gap-3">
-                      <h3 className="font-bold text-slate-900">
+                      <h3 className="font-bold text-white text-base">
                         Uploaded Documents
                       </h3>
                       {patient && (
                         <Link
                           to={`/doctor/patients/${patient.patientId}/trends`}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-100"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/25"
                         >
                           <TrendingUp size={13} />
                           <span>Health Trends</span>
                         </Link>
                       )}
                     </div>
-                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+                    <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
                       {documents.length}{" "}
                       {documents.length === 1 ? "Document" : "Documents"}
                     </span>
                   </div>
 
                   {documentsLoading ? (
-                    <div className="p-10 text-center">
-                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
-                      <p className="mt-3 text-sm text-slate-500">
+                    <div className="p-12 text-center">
+                      <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                      <p className="mt-3 text-sm text-slate-400">
                         Loading documents...
                       </p>
                     </div>
                   ) : documents.length === 0 ? (
-                    <div className="p-10 text-center text-sm text-slate-500">
+                    <div className="p-12 text-center text-sm text-slate-400">
                       No medical documents uploaded for this patient yet.
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-white/[0.06]">
                       {documents.map((document) => {
                         const isCompleted =
                           document.processingStatus.toLowerCase() ===
@@ -1410,19 +1416,19 @@ export default function DoctorMedicalRecords() {
                         return (
                           <div
                             key={document.medicalDocumentId}
-                            className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between"
+                            className="flex flex-col gap-4 p-6 lg:flex-row lg:items-center lg:justify-between hover:bg-white/[0.01] transition-colors"
                           >
                             <div className="flex min-w-0 items-start gap-3">
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                                 <FileText size={20} />
                               </div>
 
                               <div className="min-w-0">
-                                <p className="truncate font-semibold text-slate-800">
+                                <p className="truncate font-semibold text-white">
                                   {document.fileName}
                                 </p>
 
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-slate-400">
                                   {document.fileType} ·{" "}
                                   {new Date(
                                     document.uploadedAt
@@ -1431,7 +1437,7 @@ export default function DoctorMedicalRecords() {
 
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                   <span
-                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getDocumentStatusClass(
+                                    className={`inline-flex rounded-full px-3 py-0.5 text-xs font-semibold ${getDocumentStatusClass(
                                       document.processingStatus
                                     )}`}
                                   >
@@ -1439,8 +1445,8 @@ export default function DoctorMedicalRecords() {
                                   </span>
 
                                   {isCompleted && (
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                                      <Activity size={13} />
+                                    <span className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] px-3 py-0.5 text-xs font-medium text-slate-300">
+                                      <Activity size={13} className="text-emerald-400" />
                                       Results available
                                     </span>
                                   )}
@@ -1453,9 +1459,9 @@ export default function DoctorMedicalRecords() {
                                 onClick={() =>
                                   handleViewSavedDocument(document)
                                 }
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#0E121B] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-white/[0.2] transition"
                               >
-                                <Eye size={15} />
+                                <Eye size={14} />
                                 View
                               </button>
 
@@ -1466,14 +1472,14 @@ export default function DoctorMedicalRecords() {
                                   isRunning ||
                                   ocrRunningId !== null
                                 }
-                                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 glow-emerald-sm disabled:cursor-not-allowed disabled:opacity-50 transition"
                               >
                                 {isRunning ? (
-                                  <Loader2 size={15} className="animate-spin" />
+                                  <Loader2 size={14} className="animate-spin" />
                                 ) : isCompleted ? (
-                                  <RefreshCw size={15} />
+                                  <RefreshCw size={14} />
                                 ) : (
-                                  <ScanText size={15} />
+                                  <ScanText size={14} />
                                 )}
 
                                 {isRunning
@@ -1486,18 +1492,18 @@ export default function DoctorMedicalRecords() {
                               <button
                                 onClick={() => handleViewTestResults(document)}
                                 disabled={!isCompleted}
-                                className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40 transition"
                               >
-                                <Activity size={15} />
+                                <Activity size={14} />
                                 View Results
                               </button>
 
                               <button
                                 onClick={() => handleViewSummary(document)}
                                 disabled={!isCompleted}
-                                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-500/25 disabled:cursor-not-allowed disabled:opacity-40 transition"
                               >
-                                <Brain size={15} />
+                                <Brain size={14} />
                                 AI Summary
                               </button>
                             </div>
@@ -1522,7 +1528,7 @@ export default function DoctorMedicalRecords() {
                 <button
                   type="button"
                   onClick={closeDocumentPreview}
-                  className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                  className="rounded-xl border border-white/[0.1] bg-white/[0.08] px-5 py-2.5 font-semibold text-white hover:bg-white/[0.14] transition"
                 >
                   Close Preview
                 </button>
@@ -1532,13 +1538,13 @@ export default function DoctorMedicalRecords() {
                 <img
                   src={previewUrl}
                   alt="Medical document preview"
-                  className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-lg"
+                  className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-2xl mx-auto"
                 />
               ) : (
                 <iframe
                   src={previewUrl}
                   title="Medical document PDF preview"
-                  className="h-[75vh] w-full rounded-lg border border-slate-300 bg-white"
+                  className="h-[75vh] w-full rounded-lg border border-white/[0.1] bg-[#0E121B]"
                 />
               )}
             </Modal>
@@ -1555,7 +1561,7 @@ export default function DoctorMedicalRecords() {
                 <button
                   type="button"
                   onClick={closeSavedDocumentPreview}
-                  className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                  className="rounded-xl border border-white/[0.1] bg-white/[0.08] px-5 py-2.5 font-semibold text-white hover:bg-white/[0.14] transition"
                 >
                   Close
                 </button>
@@ -1565,13 +1571,13 @@ export default function DoctorMedicalRecords() {
                 <img
                   src={documentPreviewUrl}
                   alt="Saved medical document"
-                  className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-lg"
+                  className="max-h-[75vh] max-w-full rounded-lg object-contain shadow-2xl mx-auto"
                 />
               ) : (
                 <iframe
                   src={documentPreviewUrl}
                   title="Saved medical document"
-                  className="h-[75vh] w-full rounded-lg border border-slate-300 bg-white"
+                  className="h-[75vh] w-full rounded-lg border border-white/[0.1] bg-[#0E121B]"
                 />
               )}
             </Modal>
@@ -1586,7 +1592,7 @@ export default function DoctorMedicalRecords() {
               footer={
                 <button
                   onClick={() => setSelectedRecord(null)}
-                  className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                  className="rounded-xl border border-white/[0.1] bg-white/[0.08] px-5 py-2.5 font-semibold text-white hover:bg-white/[0.14] transition"
                 >
                   Close
                 </button>
@@ -1599,15 +1605,15 @@ export default function DoctorMedicalRecords() {
                 />
                 <DetailBlock
                   label="Symptoms"
-                  value={selectedRecord.symptoms || "-"}
+                  value={selectedRecord.symptoms || "—"}
                 />
                 <DetailBlock
                   label="Clinical Notes"
-                  value={selectedRecord.notes || "-"}
+                  value={selectedRecord.notes || "—"}
                 />
                 <DetailBlock
                   label="Doctor"
-                  value={selectedRecord.doctorName || "-"}
+                  value={selectedRecord.doctorName || "—"}
                 />
               </div>
             </Modal>
@@ -1630,7 +1636,7 @@ export default function DoctorMedicalRecords() {
                     type="button"
                     onClick={() => setRecordToDelete(null)}
                     disabled={deletingId !== null}
-                    className="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl border border-white/[0.1] bg-[#0E121B] px-5 py-2.5 font-semibold text-slate-300 hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-50 transition"
                   >
                     Cancel
                   </button>
@@ -1639,27 +1645,27 @@ export default function DoctorMedicalRecords() {
                     type="button"
                     onClick={handleDeleteRecord}
                     disabled={deletingId !== null}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-semibold text-white shadow-sm hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-rose-500/20 hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-50 transition"
                   >
                     {deletingId !== null && (
                       <Loader2 size={16} className="animate-spin" />
                     )}
-                    {deletingId !== null ? "Deleting..." : "Delete"}
+                    {deletingId !== null ? "Deleting..." : "Delete Record"}
                   </button>
                 </div>
               }
             >
               <div className="flex items-start gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400">
                   <Trash2 size={22} />
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-base font-semibold text-white">
                     Are you sure you want to delete this medical record?
                   </p>
-                  <p className="mt-2 text-sm text-slate-600">
-                    This action cannot be undone.
+                  <p className="mt-1 text-sm text-slate-400">
+                    This consultation record will be permanently purged from the system.
                   </p>
                 </div>
               </div>
@@ -1678,7 +1684,7 @@ export default function DoctorMedicalRecords() {
                   {patient ? (
                     <Link
                       to={`/doctor/patients/${patient.patientId}/trends`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 shadow-2xs transition hover:bg-indigo-100"
+                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 px-4 py-2.5 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/25"
                     >
                       <TrendingUp size={15} />
                       <span>View Longitudinal Trends for {patient.fullName}</span>
@@ -1686,7 +1692,7 @@ export default function DoctorMedicalRecords() {
                   ) : <div />}
                   <button
                     onClick={closeTestResults}
-                    className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                    className="rounded-xl border border-white/[0.1] bg-white/[0.08] px-5 py-2.5 font-semibold text-white hover:bg-white/[0.14] transition"
                   >
                     Close
                   </button>
@@ -1695,24 +1701,24 @@ export default function DoctorMedicalRecords() {
             >
               {testResultsLoading ? (
                 <div className="py-16 text-center">
-                  <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-emerald-600" />
-                  <p className="mt-4 text-sm text-slate-500">
+                  <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                  <p className="mt-4 text-sm text-slate-400">
                     Loading test results...
                   </p>
                 </div>
               ) : testResultsError ? (
-                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-                  <AlertCircle size={20} className="mt-0.5 shrink-0" />
+                <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-rose-300">
+                  <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-400" />
                   <p className="text-sm font-medium">{testResultsError}</p>
                 </div>
               ) : testResults.length === 0 ? (
-                <div className="py-12 text-center text-sm text-slate-500">
+                <div className="py-12 text-center text-sm text-slate-400">
                   No structured test results were extracted from this document.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-xl border border-white/[0.06] bg-[#0E121B]">
                   <table className="w-full text-left">
-                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <thead className="border-b border-white/[0.06] bg-[#0B0E14] text-xs uppercase tracking-wider text-slate-400">
                       <tr>
                         <th className="px-4 py-3">Test</th>
                         <th className="px-4 py-3">Result</th>
@@ -1722,24 +1728,24 @@ export default function DoctorMedicalRecords() {
                       </tr>
                     </thead>
 
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-white/[0.06]">
                       {testResults.map((result) => (
-                        <tr key={result.medicalTestResultId}>
-                          <td className="px-4 py-3 text-sm font-semibold text-slate-800">
+                        <tr key={result.medicalTestResultId} className="hover:bg-white/[0.02] transition-colors">
+                          <td className="px-4 py-3 text-sm font-semibold text-white">
                             {result.testName}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-700">
+                          <td className="px-4 py-3 text-sm font-mono text-emerald-400">
                             {result.resultValue}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-600">
-                            {result.unit || "-"}
+                          <td className="px-4 py-3 text-sm text-slate-400">
+                            {result.unit || "—"}
                           </td>
-                          <td className="px-4 py-3 text-sm text-slate-600">
-                            {result.referenceRange || "-"}
+                          <td className="px-4 py-3 text-sm text-slate-400 font-mono">
+                            {result.referenceRange || "—"}
                           </td>
                           <td className="px-4 py-3">
                             <span
-                              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${getTestStatusClass(
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${getTestStatusClass(
                                 result.status
                               )}`}
                             >
@@ -1765,7 +1771,7 @@ export default function DoctorMedicalRecords() {
               footer={
                 <button
                   onClick={closeSummary}
-                  className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-800"
+                  className="rounded-xl border border-white/[0.1] bg-white/[0.08] px-5 py-2.5 font-semibold text-white hover:bg-white/[0.14] transition"
                 >
                   Close
                 </button>
@@ -1773,14 +1779,14 @@ export default function DoctorMedicalRecords() {
             >
               {summaryLoading ? (
                 <div className="py-16 text-center">
-                  <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
-                  <p className="mt-4 text-sm text-slate-500">
+                  <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+                  <p className="mt-4 text-sm text-slate-400">
                     Generating AI medical summary...
                   </p>
                 </div>
               ) : summaryError ? (
-                <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-                  <AlertCircle size={20} className="mt-0.5 shrink-0" />
+                <div className="flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-rose-300">
+                  <AlertCircle size={20} className="mt-0.5 shrink-0 text-rose-400" />
                   <p className="text-sm font-medium">{summaryError}</p>
                 </div>
               ) : medicalSummary ? (
@@ -1808,19 +1814,19 @@ export default function DoctorMedicalRecords() {
                   </div>
 
                   {medicalSummary.unknownTests > 0 && (
-                    <p className="text-sm text-slate-500">
+                    <p className="text-xs text-slate-400">
                       {medicalSummary.unknownTests} result(s) could not be
                       classified against a numeric reference range.
                     </p>
                   )}
 
-                  <div className="rounded-xl bg-slate-50 p-5 text-sm leading-6 text-slate-700">
+                  <div className="rounded-xl border border-white/[0.08] bg-[#0E121B] p-5 text-sm leading-6 text-slate-200 shadow-inner">
                     {medicalSummary.summary}
                   </div>
 
                   {medicalSummary.abnormalResults?.length > 0 && (
                     <div>
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                         Results outside reference ranges
                       </p>
 
@@ -1828,7 +1834,7 @@ export default function DoctorMedicalRecords() {
                         {medicalSummary.abnormalResults.map((item, index) => (
                           <li
                             key={index}
-                            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800"
+                            className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-300"
                           >
                             {item}
                           </li>
@@ -1837,12 +1843,12 @@ export default function DoctorMedicalRecords() {
                     </div>
                   )}
 
-                  <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+                  <div className="flex items-start gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-4">
                     <AlertCircle
                       size={18}
-                      className="mt-0.5 shrink-0 text-indigo-600"
+                      className="mt-0.5 shrink-0 text-indigo-400"
                     />
-                    <p className="text-xs leading-5 text-slate-600">
+                    <p className="text-xs leading-5 text-indigo-200/90">
                       AI-generated summary for informational/clinical assistance
                       only. It is not a diagnosis and should be reviewed by a
                       qualified healthcare professional.
@@ -1881,24 +1887,24 @@ function Modal({
 }) {
   return (
     <div
-      className={`fixed inset-0 ${zIndex} flex items-center justify-center bg-slate-900/60 p-4`}
+      className={`fixed inset-0 ${zIndex} flex items-center justify-center bg-black/80 backdrop-blur-md p-4`}
     >
       <div
-        className={`flex max-h-[95vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${
+        className={`flex max-h-[95vh] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.1] bg-[#131722] text-slate-100 shadow-2xl ${
           wide ? "max-w-5xl" : "max-w-2xl"
         }`}
       >
-        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-5">
+        <div className="flex items-start justify-between border-b border-white/[0.06] bg-[#0E121B]/80 px-6 py-5">
           <div className="min-w-0">
-            <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+            <h2 className="text-xl font-bold text-white">{title}</h2>
             {subtitle && (
-              <p className="mt-1 truncate text-sm text-slate-500">{subtitle}</p>
+              <p className="mt-1 truncate text-xs text-slate-400 font-mono">{subtitle}</p>
             )}
           </div>
 
           <button
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg p-2 text-slate-400 hover:bg-white/[0.06] hover:text-white transition"
           >
             <X size={20} />
           </button>
@@ -1907,7 +1913,7 @@ function Modal({
         <div className="flex-1 overflow-auto p-6">{children}</div>
 
         {footer && (
-          <div className="flex justify-end border-t border-slate-200 p-5">
+          <div className="flex justify-end border-t border-white/[0.06] bg-[#0E121B]/60 p-5">
             {footer}
           </div>
         )}
@@ -1930,15 +1936,15 @@ function InfoItem({
   value?: string;
 }) {
   return (
-    <div className="flex gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-sm">
+    <div className="flex gap-3 rounded-xl border border-white/[0.08] bg-[#0E121B] p-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 shadow-sm">
         {icon}
       </div>
 
       <div className="min-w-0">
-        <p className="text-xs font-medium text-slate-500">{label}</p>
-        <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-          {value || "-"}
+        <p className="text-xs font-medium text-slate-400">{label}</p>
+        <p className="mt-1 break-words text-sm font-semibold text-white">
+          {value || "—"}
         </p>
       </div>
     </div>
@@ -1952,10 +1958,10 @@ function InfoItem({
 function DetailBlock({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
         {label}
       </p>
-      <div className="rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-700">
+      <div className="rounded-xl border border-white/[0.08] bg-[#0E121B] p-4 text-sm leading-6 text-slate-200">
         {value}
       </div>
     </div>
@@ -1976,18 +1982,18 @@ function SummaryStat({
   tone?: "slate" | "green" | "red" | "orange";
 }) {
   const tones = {
-    slate: "bg-slate-50 text-slate-800",
-    green: "bg-green-50 text-green-700",
-    red: "bg-red-50 text-red-700",
-    orange: "bg-orange-50 text-orange-700",
+    slate: "bg-[#0E121B] border border-white/[0.08] text-white",
+    green: "bg-emerald-500/15 border border-emerald-500/25 text-emerald-300",
+    red: "bg-rose-500/15 border border-rose-500/25 text-rose-300",
+    orange: "bg-amber-500/15 border border-amber-500/25 text-amber-300",
   };
 
   return (
     <div className={`rounded-xl p-4 ${tones[tone]}`}>
-      <p className="text-xs font-medium uppercase tracking-wide opacity-80">
+      <p className="text-xs font-semibold uppercase tracking-wider opacity-80">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
+      <p className="mt-1 text-2xl font-bold font-mono">{value}</p>
     </div>
   );
 }

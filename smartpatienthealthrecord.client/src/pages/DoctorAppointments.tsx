@@ -150,31 +150,31 @@ export default function DoctorAppointments() {
     switch (status) {
       case "Pending":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-400 border border-amber-500/25 glow-amber-sm">
             <Clock size={12} /> Pending Request
           </span>
         );
       case "Confirmed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-700/10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-400 border border-sky-500/25 glow-cyan-sm">
             <CalendarCheck size={12} /> Confirmed
           </span>
         );
       case "Completed":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400 border border-emerald-500/25 glow-emerald-sm">
             <CheckCircle2 size={12} /> Completed
           </span>
         );
       case "Rejected":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-600/10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-400 border border-rose-500/25 glow-rose-sm">
             <XCircle size={12} /> Rejected
           </span>
         );
       case "Cancelled":
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-500/10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-800/80 px-2.5 py-1 text-xs font-semibold text-slate-400 border border-white/[0.08]">
             <XCircle size={12} /> Cancelled
           </span>
         );
@@ -182,7 +182,7 @@ export default function DoctorAppointments() {
   };
 
   return (
-    <div className="flex h-screen bg-slate-50">
+    <div className="flex h-screen bg-ambient-canvas text-slate-100">
       <DoctorSidebar />
 
       <div className="flex flex-1 flex-col overflow-auto">
@@ -192,58 +192,58 @@ export default function DoctorAppointments() {
           <div className="mx-auto max-w-6xl space-y-8">
             {/* Header */}
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+              <h1 className="text-2xl font-black tracking-tight text-white md:text-3xl">
                 Appointment Management
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-xs sm:text-sm text-slate-400">
                 Review patient consultation requests, manage schedule, and convert visits to medical records.
               </p>
             </div>
 
             {/* Quick Stats Banner */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm">
+              <div className="rounded-2xl border border-amber-500/25 bg-[#131722] p-5 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-800 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider font-mono">
                     Pending Requests
                   </span>
-                  <Clock className="h-5 w-5 text-amber-600" />
+                  <Clock className="h-5 w-5 text-amber-400" />
                 </div>
-                <p className="mt-2 text-3xl font-extrabold text-amber-900">
+                <p className="mt-2 text-3xl font-black text-white">
                   {pendingRequests.length}
                 </p>
-                <p className="mt-1 text-xs text-amber-700">Awaiting your approval</p>
+                <p className="mt-1 text-xs text-slate-400">Awaiting your approval</p>
               </div>
 
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/60 p-5 shadow-sm">
+              <div className="rounded-2xl border border-sky-500/25 bg-[#131722] p-5 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-blue-800 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-sky-400 uppercase tracking-wider font-mono">
                     Upcoming Confirmed
                   </span>
-                  <CalendarCheck className="h-5 w-5 text-blue-600" />
+                  <CalendarCheck className="h-5 w-5 text-sky-400" />
                 </div>
-                <p className="mt-2 text-3xl font-extrabold text-blue-900">
+                <p className="mt-2 text-3xl font-black text-white">
                   {upcomingAppointments.length}
                 </p>
-                <p className="mt-1 text-xs text-blue-700">Scheduled patient visits</p>
+                <p className="mt-1 text-xs text-slate-400">Scheduled patient visits</p>
               </div>
 
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm">
+              <div className="rounded-2xl border border-emerald-500/25 bg-[#131722] p-5 shadow-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider">
+                  <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider font-mono">
                     Completed Visits
                   </span>
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                  <CheckCircle2 className="h-5 w-5 text-emerald-400" />
                 </div>
-                <p className="mt-2 text-3xl font-extrabold text-emerald-900">
+                <p className="mt-2 text-3xl font-black text-white">
                   {appointments.filter((a) => a.status === "Completed").length}
                 </p>
-                <p className="mt-1 text-xs text-emerald-700">Consultations logged</p>
+                <p className="mt-1 text-xs text-slate-400">Consultations logged</p>
               </div>
             </div>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+            <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-3">
               {["All", "Requests", "Upcoming", "Completed", "Cancelled/Rejected"].map((tab) => {
                 const count =
                   tab === "All"
@@ -261,16 +261,16 @@ export default function DoctorAppointments() {
                     key={tab}
                     type="button"
                     onClick={() => setFilter(tab)}
-                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
+                    className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer ${
                       filter === tab
-                        ? "bg-emerald-600 text-white shadow-sm"
-                        : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
+                        ? "bg-emerald-600 text-white shadow-md glow-emerald-sm"
+                        : "bg-[#131722] text-slate-400 border border-white/[0.08] hover:bg-white/[0.03] hover:text-white"
                     }`}
                   >
                     <span>{tab}</span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        filter === tab ? "bg-emerald-700 text-white" : "bg-slate-100 text-slate-500"
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        filter === tab ? "bg-emerald-700 text-white" : "bg-[#0E121B] text-slate-400"
                       }`}
                     >
                       {count}
@@ -282,27 +282,27 @@ export default function DoctorAppointments() {
 
             {/* List */}
             {loading ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-slate-400">
-                <Calendar className="mx-auto h-8 w-8 animate-bounce text-emerald-500" />
-                <p className="mt-3 text-sm">Loading appointments...</p>
+              <div className="rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center text-slate-400">
+                <Calendar className="mx-auto h-8 w-8 animate-bounce text-emerald-400" />
+                <p className="mt-3 text-xs">Loading appointments...</p>
               </div>
             ) : error ? (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-red-700">
-                <p>{error}</p>
+              <div className="rounded-2xl border border-rose-500/25 bg-rose-950/20 p-6 text-center text-rose-300">
+                <p className="text-xs">{error}</p>
                 <button
                   onClick={fetchAppointments}
-                  className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white"
+                  className="mt-3 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-rose-500 cursor-pointer"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredAppointments.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-                <CheckCircle2 className="mx-auto h-12 w-12 text-slate-300" />
-                <h3 className="mt-3 text-base font-semibold text-slate-800">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#131722] p-12 text-center shadow-sm">
+                <CheckCircle2 className="mx-auto h-12 w-12 text-slate-600" />
+                <h3 className="mt-3 text-base font-bold text-white">
                   No appointments found
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-xs text-slate-400">
                   No appointments currently match this filter.
                 </p>
               </div>
@@ -311,23 +311,23 @@ export default function DoctorAppointments() {
                 {filteredAppointments.map((app) => (
                   <div
                     key={app.appointmentId}
-                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md md:flex-row md:items-center"
+                    className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#131722] p-5 shadow-sm transition hover:border-emerald-500/30 hover:bg-[#161B28] md:flex-row md:items-center"
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-700">
-                          <User size={20} />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold glow-emerald-sm">
+                          <User size={18} />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-slate-900">
+                            <h3 className="font-bold text-white">
                               {app.patientName}
                             </h3>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs font-mono text-slate-400">
                               ({app.patientCode})
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-400">
                             Requested {new Date(app.createdAt).toLocaleDateString()}
                           </p>
                         </div>
@@ -335,40 +335,40 @@ export default function DoctorAppointments() {
                         <div>{getStatusBadge(app.status)}</div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 pt-1">
-                        <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-                          <Calendar size={14} className="text-slate-400" />
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-1 font-mono">
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-300">
+                          <Calendar size={14} className="text-emerald-400" />
                           {new Date(app.appointmentDate).toLocaleDateString(undefined, {
                             dateStyle: "full",
                           })}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
-                          <Clock size={14} className="text-slate-400" />
+                        <span className="inline-flex items-center gap-1 font-semibold text-slate-300">
+                          <Clock size={14} className="text-sky-400" />
                           {app.appointmentTime}
                         </span>
                       </div>
 
-                      <div className="rounded-xl bg-slate-50 px-3.5 py-2 text-xs text-slate-700 max-w-xl">
-                        <span className="font-semibold text-slate-900">Reason: </span>
+                      <div className="rounded-xl border border-white/[0.05] bg-[#0E121B] px-3.5 py-2 text-xs text-slate-300 max-w-xl">
+                        <span className="font-bold text-white">Reason: </span>
                         {app.reason}
                       </div>
                     </div>
 
                     {/* Actions */}
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 md:mt-0 md:border-t-0 md:pt-0">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.05] pt-3 md:mt-0 md:border-t-0 md:pt-0">
                       {app.status === "Pending" && (
                         <>
                           <button
                             type="button"
                             onClick={() => handleUpdateStatus(app.appointmentId, "Confirmed")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-md glow-emerald-sm hover:bg-emerald-500 transition cursor-pointer"
                           >
                             <Check size={14} /> Accept
                           </button>
                           <button
                             type="button"
                             onClick={() => handleUpdateStatus(app.appointmentId, "Rejected")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-100"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 px-3.5 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/20 transition cursor-pointer"
                           >
                             <X size={14} /> Reject
                           </button>
@@ -380,14 +380,14 @@ export default function DoctorAppointments() {
                           <button
                             type="button"
                             onClick={() => handleUpdateStatus(app.appointmentId, "Completed")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-md glow-emerald-sm hover:bg-emerald-500 transition cursor-pointer"
                           >
                             <CheckCircle2 size={14} /> Mark Completed
                           </button>
                           <button
                             type="button"
                             onClick={() => handleUpdateStatus(app.appointmentId, "Cancelled")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-[#0E121B] px-3.5 py-2 text-xs font-semibold text-slate-400 hover:bg-white/[0.04] hover:text-white transition cursor-pointer"
                           >
                             <X size={14} /> Cancel
                           </button>
@@ -400,14 +400,14 @@ export default function DoctorAppointments() {
                             <button
                               type="button"
                               onClick={() => handleOpenConsultationModal(app)}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-md glow-emerald-sm hover:from-emerald-500 hover:to-teal-500 transition cursor-pointer"
                             >
                               <FilePlus size={14} /> Create Consultation
                             </button>
                           ) : (
                             <Link
                               to="/doctor/medical-records"
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-600/20 hover:bg-emerald-100"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition"
                             >
                               <FolderOpen size={14} /> View Medical Record
                             </Link>
@@ -425,46 +425,48 @@ export default function DoctorAppointments() {
 
       {/* Create Consultation Modal */}
       {consultationModalApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-2xl bg-white shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md">
+          <div className="w-full max-w-xl rounded-2xl border border-white/[0.1] bg-[#121622] text-slate-100 shadow-2xl overflow-hidden animate-fadeIn">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0E121B] px-6 py-4">
               <div className="flex items-center gap-2">
-                <FilePlus className="h-5 w-5 text-indigo-600" />
+                <span className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 glow-emerald-sm">
+                  <FilePlus className="h-4 w-4" />
+                </span>
                 <div>
-                  <h3 className="font-bold text-slate-900">Create Consultation Record</h3>
-                  <p className="text-xs text-slate-500">
-                    Patient: {consultationModalApp.patientName} ({consultationModalApp.patientCode})
+                  <h3 className="font-bold text-white">Create Consultation Record</h3>
+                  <p className="text-xs text-slate-400">
+                    Patient: <span className="text-emerald-400 font-semibold">{consultationModalApp.patientName}</span> ({consultationModalApp.patientCode})
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setConsultationModalApp(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.05] hover:text-white transition cursor-pointer"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
             {/* Form */}
             <form onSubmit={handleConsultationSubmit} className="p-6 space-y-4">
               {consultationError && (
-                <div className="flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-950/20 p-3 text-xs text-rose-300">
                   <AlertCircle size={16} className="shrink-0" />
                   <span>{consultationError}</span>
                 </div>
               )}
 
               {consultationSuccess && (
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-950/20 p-3 text-xs text-emerald-300">
                   <CheckCircle2 size={16} className="shrink-0" />
                   <span>{consultationSuccess}</span>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 font-mono">
                   Diagnosis *
                 </label>
                 <input
@@ -473,12 +475,12 @@ export default function DoctorAppointments() {
                   placeholder="E.g., Acute Upper Respiratory Infection, Type 2 Diabetes Follow-up..."
                   value={diagnosis}
                   onChange={(e) => setDiagnosis(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-0"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 font-mono">
                   Symptoms *
                 </label>
                 <input
@@ -487,35 +489,35 @@ export default function DoctorAppointments() {
                   placeholder="E.g., Fever, cough for 3 days, mild fatigue..."
                   value={symptoms}
                   onChange={(e) => setSymptoms(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-0"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                  Clinical Notes & Treatment Plan
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5 font-mono">
+                  Clinical Notes &amp; Treatment Plan
                 </label>
                 <textarea
                   rows={4}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Enter medical observations, treatment recommendations, or follow-up notes..."
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-white/[0.1] bg-[#0B0E14] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-0"
                 />
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+              <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setConsultationModalApp(null)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-white/[0.1] px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-white/[0.05] transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={consultationLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-2 text-xs font-bold text-white shadow-md glow-emerald-sm hover:from-emerald-500 hover:to-teal-500 disabled:opacity-50 transition cursor-pointer"
                 >
                   {consultationLoading ? "Saving..." : "Save Medical Record"}
                 </button>

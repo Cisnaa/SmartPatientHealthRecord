@@ -19,39 +19,43 @@ interface Props {
 
 export default function DoctorSettings({ doctor }: Props) {
   return (
-    <div className="flex min-h-screen bg-slate-100">
+    <div className="relative flex min-h-screen bg-ambient-canvas text-slate-100 selection:bg-emerald-500/20 selection:text-emerald-200">
+      {/* Ambient background glows */}
+      <div className="pointer-events-none fixed -top-40 right-1/4 h-96 w-96 rounded-full bg-emerald-500/5 blur-[120px]" />
+      <div className="pointer-events-none fixed top-1/2 -left-40 h-96 w-96 rounded-full bg-cyan-500/5 blur-[140px]" />
+
       <DoctorSidebar />
 
       <div className="min-w-0 flex-1">
         <DoctorTopBar doctor={doctor} />
 
         <main className="mx-auto max-w-5xl p-5 md:p-8">
-          <p className="text-sm font-semibold text-blue-600">
-            ACCOUNT
-          </p>
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 tracking-wider uppercase mb-2">
+            Preferences & Security
+          </div>
 
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-            Settings
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-white">
+            Doctor Settings
           </h1>
 
-          <p className="mt-2 text-slate-500">
-            Manage your doctor account information and security.
+          <p className="mt-2 text-sm text-slate-400">
+            Manage your doctor account information, security credentials, and preferences.
           </p>
 
-          <section className="mt-7 rounded-2xl bg-white shadow-sm">
-            <div className="border-b border-slate-100 p-6">
+          <section className="mt-7 rounded-2xl border border-white/[0.08] bg-[#131722] shadow-2xl overflow-hidden">
+            <div className="border-b border-white/[0.06] bg-[#0E121B]/80 p-6">
               <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                   <User size={21} />
                 </span>
 
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">
+                  <h2 className="text-xl font-bold text-white">
                     Account Information
                   </h2>
 
-                  <p className="text-sm text-slate-500">
-                    Information associated with your doctor account.
+                  <p className="text-sm text-slate-400">
+                    Information associated with your verified physician identity.
                   </p>
                 </div>
               </div>
@@ -72,31 +76,31 @@ export default function DoctorSettings({ doctor }: Props) {
 
               <InfoCard
                 icon={<Mail size={18} />}
-                label="Email"
+                label="Email Address"
                 value={doctor.email || "Not provided"}
               />
 
               <InfoCard
                 icon={<Phone size={18} />}
-                label="Phone"
+                label="Phone Number"
                 value={doctor.phone || "Not provided"}
               />
 
               <InfoCard
                 icon={<Stethoscope size={18} />}
-                label="Specialization"
+                label="Medical Specialty"
                 value={doctor.specialization || "Not provided"}
               />
 
               <InfoCard
                 icon={<Building2 size={18} />}
-                label="Hospital"
+                label="Affiliated Center"
                 value={doctor.hospitalName || "Not associated"}
               />
 
               <InfoCard
                 icon={<CreditCard size={18} />}
-                label="Medical Registration Number"
+                label="Registration License"
                 value={
                   doctor.medicalRegistrationNumber ||
                   "Not provided"
@@ -104,10 +108,10 @@ export default function DoctorSettings({ doctor }: Props) {
               />
             </div>
 
-            <div className="border-t border-slate-100 px-6 py-4">
-              <p className="text-sm text-slate-500">
-                To edit your professional information, open{" "}
-                <span className="font-semibold text-blue-600">
+            <div className="border-t border-white/[0.06] bg-[#0E121B]/50 px-6 py-4">
+              <p className="text-xs text-slate-400">
+                To edit your professional license or contact details, navigate to{" "}
+                <span className="font-semibold text-emerald-400">
                   My Profile
                 </span>
                 .
@@ -115,40 +119,40 @@ export default function DoctorSettings({ doctor }: Props) {
             </div>
           </section>
 
-          <section className="mt-7 rounded-2xl bg-white shadow-sm">
-            <div className="border-b border-slate-100 p-6">
+          <section className="mt-7 rounded-2xl border border-white/[0.08] bg-[#131722] shadow-2xl overflow-hidden">
+            <div className="border-b border-white/[0.06] bg-[#0E121B]/80 p-6">
               <div className="flex items-center gap-4">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                   <ShieldCheck size={21} />
                 </span>
 
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Security
+                  <h2 className="text-xl font-bold text-white">
+                    Authentication & Security
                   </h2>
 
-                  <p className="text-sm text-slate-500">
-                    Manage authentication and account security.
+                  <p className="text-sm text-slate-400">
+                    Manage authentication credentials and cryptographic session tokens.
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="p-6">
-              <div className="rounded-2xl border border-slate-200 p-5">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#0E121B] p-5">
                 <div className="flex items-start gap-4">
                   <LockKeyhole
                     size={20}
-                    className="mt-1 text-slate-500"
+                    className="mt-1 text-emerald-400"
                   />
 
                   <div>
-                    <h3 className="font-semibold text-slate-800">
-                      Password Management
+                    <h3 className="font-semibold text-white">
+                      Password & Token Security
                     </h3>
 
-                    <p className="mt-1 text-sm leading-6 text-slate-500">
-                      Password changing is not configured yet.
+                    <p className="mt-1 text-sm leading-6 text-slate-400">
+                      Standard JWT encryption active. To update your password, contact institutional administration or use the login recovery flow.
                     </p>
                   </div>
                 </div>
@@ -171,16 +175,16 @@ function InfoCard({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 p-5">
-      <div className="flex items-center gap-3 text-slate-500">
+    <div className="rounded-2xl border border-white/[0.06] bg-[#0E121B] p-5 transition hover:border-white/[0.12]">
+      <div className="flex items-center gap-3 text-emerald-400">
         {icon}
 
-        <span className="text-sm font-medium">
+        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           {label}
         </span>
       </div>
 
-      <p className="mt-3 break-words font-semibold text-slate-900">
+      <p className="mt-3 break-words font-semibold text-white">
         {value}
       </p>
     </div>
