@@ -33,6 +33,9 @@ export default function Notifications({ patient }: Props) {
       setError(null);
       const data = await notificationService.getMyNotifications();
       setNotifications(data);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("notifications-updated"));
+      }
     } catch {
       setError("Failed to load notifications. Please try again.");
     } finally {

@@ -38,5 +38,11 @@ namespace SmartPatientHealthRecord.Server.Models
         public ICollection<MedicalRecord> MedicalRecords { get; set; } = new List<MedicalRecord>();
 
         public ICollection<MedicalDocument> MedicalDocuments { get; set; } = new List<MedicalDocument>();
+
+        public EmergencyProfile? EmergencyProfile { get; set; }
+
+        public ICollection<EmergencyAccessSession> EmergencyAccessSessions { get; set; } = new List<EmergencyAccessSession>();
+
+        public ICollection<EmergencyRequest> EmergencyRequests { get; set; } = new List<EmergencyRequest>();
     }
 }

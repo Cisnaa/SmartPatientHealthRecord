@@ -23,6 +23,7 @@ import {
 } from "../services/doctorService";
 import {
   appointmentService,
+  isAppointmentUpcoming,
   type AppointmentItem,
 } from "../services/appointmentService";
 
@@ -326,13 +327,13 @@ export default function DoctorDashboard() {
 
             <Panel
               title={`Upcoming Appointments (${
-                appointments.filter((a) => a.status === "Confirmed").length
+                appointments.filter((a) => a.status === "Confirmed" && isAppointmentUpcoming(a)).length
               })`}
             >
-              {appointments.filter((a) => a.status === "Confirmed").length ? (
+              {appointments.filter((a) => a.status === "Confirmed" && isAppointmentUpcoming(a)).length ? (
                 <div className="mt-3 divide-y divide-white/[0.05]">
                   {appointments
-                    .filter((a) => a.status === "Confirmed")
+                    .filter((a) => a.status === "Confirmed" && isAppointmentUpcoming(a))
                     .slice(0, 4)
                     .map((app) => (
                       <div

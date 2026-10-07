@@ -207,7 +207,8 @@ public class MedicalInformationExtractionService
             valueMatch.Groups["rest"].Value.Trim();
 
         if (string.IsNullOrWhiteSpace(testName) ||
-            string.IsNullOrWhiteSpace(resultValue))
+            string.IsNullOrWhiteSpace(resultValue) ||
+            IsDemographicOrNonTest(testName))
         {
             return null;
         }
@@ -323,6 +324,53 @@ public class MedicalInformationExtractionService
                 '-');
 
         return testName;
+    }
+
+    private static readonly HashSet<string> ExcludedTestKeywords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Date of Birth",
+        "DOB",
+        "Age",
+        "Gender",
+        "Sex",
+        "Patient Name",
+        "Name",
+        "Address",
+        "Phone",
+        "Mobile",
+        "Email",
+        "Doctor",
+        "Physician",
+        "Hospital",
+        "Clinic",
+        "Sample Date",
+        "Collection Date",
+        "Report Date",
+        "Received Date",
+        "Reg No",
+        "Registration",
+        "Bill No",
+        "Lab No",
+        "UHID",
+        "MRN",
+        "Barcode",
+        "Page"
+    };
+
+    private static bool IsDemographicOrNonTest(string testName)
+    {
+        if (string.IsNullOrWhiteSpace(testName)) return true;
+        var trimmed = testName.Trim();
+        foreach (var keyword in ExcludedTestKeywords)
+        {
+            if (trimmed.Equals(keyword, StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith(keyword + " ", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith(keyword + ":", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     // =========================================================

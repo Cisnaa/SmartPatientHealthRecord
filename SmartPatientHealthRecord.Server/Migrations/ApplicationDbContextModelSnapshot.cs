@@ -22,6 +22,58 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Appointment", b =>
+                {
+                    b.Property<int>("AppointmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AppointmentId"));
+
+                    b.Property<DateTime>("AppointmentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AppointmentTime")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MedicalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("AppointmentId");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("MedicalRecordId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("Appointments");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Doctor", b =>
                 {
                     b.Property<int>("DoctorId")
@@ -67,6 +119,267 @@ namespace SmartPatientHealthRecord.Server.Migrations
                         .IsUnique();
 
                     b.ToTable("Doctors");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("EmergencyAccessSessionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("IPAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmergencyAccessSessionId");
+
+                    b.ToTable("EmergencyAccessAudits");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LocationAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("LocationLatitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("LocationLongitude")
+                        .HasColumnType("float");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.HasIndex("TokenHash");
+
+                    b.ToTable("EmergencyAccessSessions");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyDispatchAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmergencyRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IPAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserAgent")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmergencyRequestId");
+
+                    b.ToTable("EmergencyDispatchAudits");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BloodGroup")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EmergencyContactName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmergencyContactPhone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmergencyInformation")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ShareBloodGroup")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShareEmergencyContact")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShareEmergencyInformation")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId")
+                        .IsUnique();
+
+                    b.ToTable("EmergencyProfiles");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AmbulanceNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BloodGroupSnapshot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CompletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DispatchedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DispatchedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DispatcherViewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DispatcherViewedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmergencyContactNameSnapshot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmergencyContactPhoneSnapshot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmergencyInformationSnapshot")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("LocationAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LocationCapturedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("PatientCodeSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PatientNameSnapshot")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("PhoneCallInitiatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("EmergencyRequests");
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Hospital", b =>
@@ -280,6 +593,48 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.ToTable("MedicalTestResult", (string)null);
                 });
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Notification", b =>
+                {
+                    b.Property<int>("NotificationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("RelatedEntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("NotificationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Patient", b =>
                 {
                     b.Property<int>("PatientId")
@@ -371,6 +726,32 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Appointment", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.MedicalRecord", "MedicalRecord")
+                        .WithMany()
+                        .HasForeignKey("MedicalRecordId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("MedicalRecord");
+
+                    b.Navigation("Patient");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Doctor", b =>
                 {
                     b.HasOne("SmartPatientHealthRecord.Server.Models.Hospital", "Hospital")
@@ -387,6 +768,61 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.Navigation("Hospital");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessAudit", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.EmergencyAccessSession", "EmergencyAccessSession")
+                        .WithMany("AuditLogs")
+                        .HasForeignKey("EmergencyAccessSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmergencyAccessSession");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessSession", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Patient", "Patient")
+                        .WithMany("EmergencyAccessSessions")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyDispatchAudit", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.EmergencyRequest", "EmergencyRequest")
+                        .WithMany("AuditLogs")
+                        .HasForeignKey("EmergencyRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmergencyRequest");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyProfile", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Patient", "Patient")
+                        .WithOne("EmergencyProfile")
+                        .HasForeignKey("SmartPatientHealthRecord.Server.Models.EmergencyProfile", "PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyRequest", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.Patient", "Patient")
+                        .WithMany("EmergencyRequests")
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Patient");
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Hospital", b =>
@@ -475,6 +911,17 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.Navigation("MedicalDocument");
                 });
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Notification", b =>
+                {
+                    b.HasOne("SmartPatientHealthRecord.Server.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Patient", b =>
                 {
                     b.HasOne("SmartPatientHealthRecord.Server.Models.User", "User")
@@ -493,6 +940,16 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.Navigation("UploadedMedicalDocuments");
                 });
 
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessSession", b =>
+                {
+                    b.Navigation("AuditLogs");
+                });
+
+            modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyRequest", b =>
+                {
+                    b.Navigation("AuditLogs");
+                });
+
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Hospital", b =>
                 {
                     b.Navigation("Doctors");
@@ -507,6 +964,12 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Patient", b =>
                 {
+                    b.Navigation("EmergencyAccessSessions");
+
+                    b.Navigation("EmergencyProfile");
+
+                    b.Navigation("EmergencyRequests");
+
                     b.Navigation("MedicalDocuments");
 
                     b.Navigation("MedicalRecords");

@@ -30,10 +30,12 @@ export default function PatientReportViewerModal({ document, onClose }: Props) {
 
   const [testResults, setTestResults] = useState<MedicalTestResult[]>([]);
   const [resultsLoading, setResultsLoading] = useState(false);
+  const [showAllTests, setShowAllTests] = useState(false);
 
   const [isOcrOpen, setIsOcrOpen] = useState(false);
 
   useEffect(() => {
+    setShowAllTests(false);
     if (!document) {
       setBlobUrl("");
       setTestResults([]);
@@ -353,7 +355,10 @@ export default function PatientReportViewerModal({ document, onClose }: Props) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/5">
-                        {testResults.map((t) => (
+                        {(testResults.length <= 10 || showAllTests
+                          ? testResults
+                          : testResults.slice(0, 10)
+                        ).map((t) => (
                           <tr key={t.medicalTestResultId} className="hover:bg-white/[0.03]">
                             <td className="py-2 px-3 font-semibold text-slate-200">
                               {t.testName}
@@ -372,6 +377,31 @@ export default function PatientReportViewerModal({ document, onClose }: Props) {
                       </tbody>
                     </table>
                   </div>
+
+                  {testResults.length > 10 && (
+                    <div className="flex items-center justify-between p-2.5 border-t border-white/5 bg-[#161B26]">
+                      <span className="text-[11px] text-slate-400 font-mono">
+                        Showing {showAllTests ? testResults.length : 10} of {testResults.length} results
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowAllTests((prev) => !prev)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                      >
+                        {showAllTests ? (
+                          <>
+                            <span>Show Less</span>
+                            <ChevronUp size={13} className="text-emerald-400" />
+                          </>
+                        ) : (
+                          <>
+                            <span>Show More</span>
+                            <ChevronDown size={13} className="text-emerald-400" />
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -11,6 +11,7 @@ export interface MedicalDocument {
   uploadedAt: string;
   processingStatus: string;
   ocrText?: string | null;
+  testResults?: MedicalTestResult[];
 }
 
 export interface MedicalTestResult {

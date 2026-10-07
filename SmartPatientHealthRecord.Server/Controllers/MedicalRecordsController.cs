@@ -31,14 +31,37 @@ namespace SmartPatientHealthRecord.Server.Controllers
         {
             if (!TryGetUserId(out var userId)) return Unauthorized();
 
+            var patient = await _context.Patients
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.UserId == userId);
+            if (patient == null) return Unauthorized();
+
             var records = await _context.MedicalRecords
                 .Include(record => record.Doctor)
                 .AsNoTracking()
-                .Where(record => record.Patient.UserId == userId)
+                .Where(record => record.PatientId == patient.PatientId)
                 .OrderByDescending(record => record.CreatedAt)
                 .ToListAsync();
 
-            return Ok(records.Select(ToDto));
+            var recordIds = records.Select(r => r.MedicalRecordId).ToList();
+
+            var linkedDocs = await _context.MedicalDocuments
+                .Include(d => d.MedicalTestResults)
+                .AsNoTracking()
+                .Where(d => d.PatientId == patient.PatientId && d.MedicalRecordId.HasValue && recordIds.Contains(d.MedicalRecordId.Value))
+                .ToListAsync();
+
+            var docsByRecordId = linkedDocs
+                .GroupBy(d => d.MedicalRecordId!.Value)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var dtos = records.Select(record =>
+            {
+                var recordDocs = docsByRecordId.TryGetValue(record.MedicalRecordId, out var docs) ? docs : new List<MedicalDocument>();
+                return ToDto(record, recordDocs);
+            }).ToList();
+
+            return Ok(dtos);
         }
 
         [HttpGet("patient/{patientId:int}")]
@@ -60,7 +83,25 @@ namespace SmartPatientHealthRecord.Server.Controllers
                 .OrderByDescending(record => record.CreatedAt)
                 .ToListAsync();
 
-            return Ok(records.Select(ToDto));
+            var recordIds = records.Select(r => r.MedicalRecordId).ToList();
+
+            var linkedDocs = await _context.MedicalDocuments
+                .Include(d => d.MedicalTestResults)
+                .AsNoTracking()
+                .Where(d => d.PatientId == patientId && d.MedicalRecordId.HasValue && recordIds.Contains(d.MedicalRecordId.Value))
+                .ToListAsync();
+
+            var docsByRecordId = linkedDocs
+                .GroupBy(d => d.MedicalRecordId!.Value)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var dtos = records.Select(record =>
+            {
+                var recordDocs = docsByRecordId.TryGetValue(record.MedicalRecordId, out var docs) ? docs : new List<MedicalDocument>();
+                return ToDto(record, recordDocs);
+            }).ToList();
+
+            return Ok(dtos);
         }
 
         [HttpPost]
@@ -146,16 +187,37 @@ namespace SmartPatientHealthRecord.Server.Controllers
 
         private bool TryGetUserId(out int userId) => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
 
-        private static MedicalRecordDto ToDto(MedicalRecord record) => new()
+        private static MedicalRecordDto ToDto(MedicalRecord record, List<MedicalDocument>? docs = null) => new()
         {
             MedicalRecordId = record.MedicalRecordId,
             PatientId = record.PatientId,
             DoctorId = record.DoctorId,
-            DoctorName = record.Doctor.FullName,
+            DoctorName = record.Doctor != null ? record.Doctor.FullName : string.Empty,
             Diagnosis = record.Diagnosis,
             Symptoms = record.Symptoms,
             Notes = record.Notes,
-            CreatedAt = record.CreatedAt
+            CreatedAt = record.CreatedAt,
+            Documents = docs?.Select(d => new MedicalRecordDocumentDto
+            {
+                MedicalDocumentId = d.MedicalDocumentId,
+                MedicalRecordId = d.MedicalRecordId,
+                FileName = d.FileName,
+                FileType = d.FileType,
+                ProcessingStatus = d.ProcessingStatus,
+                UploadedAt = d.UploadedAt,
+                TestResults = d.MedicalTestResults
+                    .Where(t => !t.TestName.Contains("Date of Birth", StringComparison.OrdinalIgnoreCase))
+                    .Select(t => new MedicalTestResultDto
+                    {
+                        MedicalTestResultId = t.MedicalTestResultId,
+                        MedicalDocumentId = t.MedicalDocumentId,
+                        TestName = t.TestName,
+                        ResultValue = t.ResultValue,
+                        Unit = t.Unit,
+                        ReferenceRange = t.ReferenceRange,
+                        Status = t.Status
+                    }).ToList()
+            }).ToList() ?? new List<MedicalRecordDocumentDto>()
         };
     }
 }

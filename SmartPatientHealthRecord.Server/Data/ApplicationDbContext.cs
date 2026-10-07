@@ -28,6 +28,11 @@ namespace SmartPatientHealthRecord.Server.Data
         public DbSet<MedicalTestResult> MedicalTestResults { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<Appointment> Appointments { get; set; }
+        public DbSet<EmergencyProfile> EmergencyProfiles { get; set; }
+        public DbSet<EmergencyAccessSession> EmergencyAccessSessions { get; set; }
+        public DbSet<EmergencyAccessAudit> EmergencyAccessAudits { get; set; }
+        public DbSet<EmergencyRequest> EmergencyRequests { get; set; }
+        public DbSet<EmergencyDispatchAudit> EmergencyDispatchAudits { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
@@ -148,6 +153,44 @@ modelBuilder.Entity<MedicalTestResult>()
         .WithMany()
         .HasForeignKey(a => a.MedicalRecordId)
         .OnDelete(DeleteBehavior.SetNull);
+
+    // Emergency Profile -> Patient (One-to-One)
+    modelBuilder.Entity<EmergencyProfile>()
+        .HasOne(ep => ep.Patient)
+        .WithOne(p => p.EmergencyProfile)
+        .HasForeignKey<EmergencyProfile>(ep => ep.PatientId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // Emergency Access Session -> Patient (Many-to-One)
+    modelBuilder.Entity<EmergencyAccessSession>()
+        .HasOne(s => s.Patient)
+        .WithMany(p => p.EmergencyAccessSessions)
+        .HasForeignKey(s => s.PatientId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<EmergencyAccessSession>()
+        .HasIndex(s => s.TokenHash);
+
+    // Emergency Access Audit -> Session (Many-to-One)
+    modelBuilder.Entity<EmergencyAccessAudit>()
+        .HasOne(a => a.EmergencyAccessSession)
+        .WithMany(s => s.AuditLogs)
+        .HasForeignKey(a => a.EmergencyAccessSessionId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // Emergency Request -> Patient (Many-to-One)
+    modelBuilder.Entity<EmergencyRequest>()
+        .HasOne(r => r.Patient)
+        .WithMany(p => p.EmergencyRequests)
+        .HasForeignKey(r => r.PatientId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    // Emergency Dispatch Audit -> Emergency Request (Many-to-One)
+    modelBuilder.Entity<EmergencyDispatchAudit>()
+        .HasOne(a => a.EmergencyRequest)
+        .WithMany(r => r.AuditLogs)
+        .HasForeignKey(a => a.EmergencyRequestId)
+        .OnDelete(DeleteBehavior.Cascade);
 }
     }
 }

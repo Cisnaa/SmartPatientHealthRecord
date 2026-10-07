@@ -39,6 +39,8 @@ export default function Login() {
         navigate("/doctor-dashboard", { replace: true });
       } else if (session.role === "Hospital") {
         navigate("/hospital-dashboard", { replace: true });
+      } else if (session.role === "EmergencyDispatcher") {
+        navigate("/emergency-control-room", { replace: true });
       } else {
         setError(`${session.role} dashboard is not available yet.`);
       }
@@ -284,6 +286,24 @@ export default function Login() {
               >
                 Register Here →
               </Link>
+            </div>
+
+            {/* Demo Dispatcher Access Quick Fill */}
+            <div className="mt-3 rounded-xl border border-rose-500/20 bg-rose-950/20 px-3 py-1.5 text-center text-[11px] text-rose-300 flex items-center justify-between">
+              <span className="flex items-center gap-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-ping" />
+                Demo 108 Dispatcher:
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setUsername("dispatcher108");
+                  setPassword("Dispatcher@108");
+                }}
+                className="font-mono font-bold text-rose-400 hover:text-rose-200 underline cursor-pointer"
+              >
+                dispatcher108
+              </button>
             </div>
           </div>
         </div>

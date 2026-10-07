@@ -12,10 +12,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 // =========================================================
-// Add controllers
+// Add controllers and SignalR
 // =========================================================
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(
@@ -77,9 +78,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend", policy =>
     {
         policy
-            .AllowAnyOrigin()
+            .SetIsOriginAllowed(_ => true)
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -115,11 +117,22 @@ builder.Services
 
 
         // =====================================================
-        // JWT Debug Logging
+        // JWT Debug Logging & SignalR Query Token
         // =====================================================
 
         options.Events = new JwtBearerEvents
         {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/emergency"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            },
+
             OnAuthenticationFailed = context =>
             {
                 Console.WriteLine(
@@ -163,6 +176,26 @@ builder.Services
 
 var app = builder.Build();
 
+// Ensure pending database migrations are applied and seed demo dispatcher
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<SmartPatientHealthRecord.Server.Data.ApplicationDbContext>();
+    dbContext.Database.Migrate();
+
+    if (!dbContext.Users.Any(u => u.Username == "dispatcher108"))
+    {
+        dbContext.Users.Add(new SmartPatientHealthRecord.Server.Models.User
+        {
+            Username = "dispatcher108",
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword("Dispatcher@108"),
+            Role = "EmergencyDispatcher",
+            Email = "dispatcher@mediregister.demo",
+            CreatedAt = DateTime.UtcNow
+        });
+        dbContext.SaveChanges();
+    }
+}
+
 
 // =========================================================
 // Middleware
@@ -203,9 +236,10 @@ app.UseAuthorization();
 
 
 // =========================================================
-// Controllers
+// Controllers & SignalR Hubs
 // =========================================================
 
+app.MapHub<SmartPatientHealthRecord.Server.Hubs.EmergencyHub>("/hubs/emergency");
 app.MapControllers();
 
 

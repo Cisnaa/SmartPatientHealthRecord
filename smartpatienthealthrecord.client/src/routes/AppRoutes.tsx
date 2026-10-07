@@ -29,6 +29,9 @@ import Notifications from "../pages/Notifications";
 import PatientAppointments from "../pages/PatientAppointments";
 import Settings from "../pages/Settings";
 import Help from "../pages/Help";
+import EmergencyAssistance from "../pages/EmergencyAssistance";
+import EmergencyAccessView from "../pages/EmergencyAccessView";
+import EmergencyControlRoom from "../pages/EmergencyControlRoom";
 
 // Doctor pages
 import DoctorDashboard from "../pages/DoctorDashboard";
@@ -238,6 +241,12 @@ function AppRoutes() {
           element={<Register />}
         />
 
+        {/* Public 15-Minute Emergency Access View */}
+        <Route
+          path="/emergency-access/:token"
+          element={<EmergencyAccessView />}
+        />
+
 
         {/* =========================
             PATIENT PAGES
@@ -255,6 +264,16 @@ function AppRoutes() {
           <Route
             path="/dashboard"
             element={<PatientDashboard />}
+          />
+
+          {/* Emergency Assistance */}
+          <Route
+            path="/emergency-assistance"
+            element={
+              <PatientPageRoute
+                Component={EmergencyAssistance}
+              />
+            }
           />
 
           {/* Profile */}
@@ -464,6 +483,24 @@ function AppRoutes() {
           <Route path="/hospital/notifications" element={<HospitalNotifications />} />
           <Route path="/hospital/settings" element={<HospitalSettings />} />
           <Route path="/hospital/help" element={<HospitalHelp />} />
+        </Route>
+
+
+        {/* =========================
+            EMERGENCY DISPATCHER PAGES
+        ========================= */}
+
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={["EmergencyDispatcher", "Hospital"]}
+            />
+          }
+        >
+          <Route
+            path="/emergency-control-room"
+            element={<EmergencyControlRoom />}
+          />
         </Route>
 
 

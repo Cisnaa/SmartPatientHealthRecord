@@ -9,6 +9,8 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Clock,
   Droplet,
@@ -52,6 +54,8 @@ import {
 import type { PatientProfile } from "../types/auth";
 import {
   appointmentService,
+  getAppointmentDateTime,
+  isAppointmentUpcoming,
   type AppointmentItem,
 } from "../services/appointmentService";
 import PatientReportViewerModal from "../components/PatientReportViewerModal";
@@ -204,6 +208,7 @@ export default function PatientDashboard() {
   const [modalSummary, setModalSummary] = useState<MedicalSummary | null>(null);
   const [modalSummaryLoading, setModalSummaryLoading] = useState(false);
   const [modalSummaryError, setModalSummaryError] = useState("");
+  const [showAllModalTests, setShowAllModalTests] = useState(false);
 
   // ==========================================================================
   // DATA FETCHING
@@ -234,16 +239,19 @@ export default function PatientDashboard() {
         }
 
         if (appsRes.status === "fulfilled" && Array.isArray(appsRes.value)) {
-          const activeApps = appsRes.value
-            .filter((a) => a.status === "Confirmed" || a.status === "Pending")
-            .sort(
-              (a, b) =>
-                new Date(`${a.appointmentDate}T${a.appointmentTime || "00:00"}`).getTime() -
-                new Date(`${b.appointmentDate}T${b.appointmentTime || "00:00"}`).getTime()
-            );
-          if (activeApps.length > 0) {
-            setUpcomingAppointment(activeApps[0]);
-          }
+          const now = new Date();
+          const upcoming = appsRes.value
+            .filter((a) => (a.status === "Confirmed" || a.status === "Pending"))
+            .filter((a) => isAppointmentUpcoming(a, now))
+            .sort((a, b) => {
+              const dtA = getAppointmentDateTime(a.appointmentDate, a.appointmentTime)?.getTime() ?? 0;
+              const dtB = getAppointmentDateTime(b.appointmentDate, b.appointmentTime)?.getTime() ?? 0;
+              return dtA - dtB;
+            });
+
+          setUpcomingAppointment(upcoming.length > 0 ? upcoming[0] : null);
+        } else {
+          setUpcomingAppointment(null);
         }
 
         const loadedRecords = recordsRes.status === "fulfilled" ? recordsRes.value.data : [];
@@ -329,6 +337,21 @@ export default function PatientDashboard() {
       isMounted = false;
     };
   }, []);
+
+  // Real-time expiry: automatically clear upcoming appointment once its date & time has passed
+  useEffect(() => {
+    if (!upcomingAppointment) return;
+
+    const checkExpiry = () => {
+      if (!isAppointmentUpcoming(upcomingAppointment)) {
+        setUpcomingAppointment(null);
+      }
+    };
+
+    checkExpiry();
+    const interval = setInterval(checkExpiry, 15000);
+    return () => clearInterval(interval);
+  }, [upcomingAppointment]);
 
   // ==========================================================================
   // MODAL HANDLERS
@@ -426,6 +449,7 @@ export default function PatientDashboard() {
     setModalSummary(null);
     setModalPatientSummary(null);
     setModalSummaryError("");
+    setShowAllModalTests(false);
   };
 
   const handleViewTestResults = handleOpenTestResultsModal;
@@ -620,11 +644,13 @@ export default function PatientDashboard() {
             </div>
           </section>
 
+
+
           {/* =================================================================
               UPCOMING APPOINTMENT SECTION
           ================================================================== */}
-          {upcomingAppointment ? (
-            <section className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-[#12201F] via-[#121622] to-[#121622] p-5 shadow-xl sm:p-6 glow-emerald-sm">
+          {upcomingAppointment && (
+            <section className="relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-gradient-to-r from-[#12201F] via-[#121622] to-[#121622] p-5 shadow-xl sm:p-6 glow-emerald-sm animate-fade-in">
               <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                 <div className="flex items-start gap-4">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
@@ -681,42 +707,6 @@ export default function PatientDashboard() {
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md glow-emerald-sm transition hover:from-emerald-400 hover:to-teal-500"
                   >
                     <span>View Appointment</span>
-                    <ArrowRight size={14} />
-                  </Link>
-                </div>
-              </div>
-            </section>
-          ) : (
-            <section className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121622] p-5 shadow-xl sm:p-6">
-              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
-                    <Calendar size={24} />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 font-mono">
-                        Upcoming Appointment
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-slate-300">
-                        None Scheduled
-                      </span>
-                    </div>
-                    <h3 className="mt-1 text-base font-bold text-white">
-                      No upcoming appointments scheduled
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      Stay proactive with your health check-ups and follow-up consultations.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Link
-                    to="/appointments"
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2.5 text-xs font-semibold text-white shadow-md glow-emerald-sm transition hover:from-emerald-400 hover:to-teal-500"
-                  >
-                    <span>Manage Appointments</span>
                     <ArrowRight size={14} />
                   </Link>
                 </div>
@@ -1988,7 +1978,10 @@ export default function PatientDashboard() {
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-white/[0.06] bg-[#0D1017]">
-                              {modalPatientSummary.reliableTestResults.map((t) => (
+                              {(modalPatientSummary.reliableTestResults.length <= 10 || showAllModalTests
+                                ? modalPatientSummary.reliableTestResults
+                                : modalPatientSummary.reliableTestResults.slice(0, 10)
+                              ).map((t) => (
                                 <tr key={t.medicalTestResultId} className="hover:bg-white/[0.03]">
                                   <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-white">{t.testName}</td>
                                   <td className="whitespace-nowrap px-4 py-3 text-sm font-bold text-emerald-400">{t.resultValue}</td>
@@ -2004,6 +1997,31 @@ export default function PatientDashboard() {
                             </tbody>
                           </table>
                         </div>
+
+                        {modalPatientSummary.reliableTestResults.length > 10 && (
+                          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 border-t border-white/[0.06] bg-[#161B28]">
+                            <p className="text-xs text-slate-400 font-mono">
+                              Showing {showAllModalTests ? modalPatientSummary.reliableTestResults.length : 10} of {modalPatientSummary.reliableTestResults.length} laboratory results
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setShowAllModalTests((prev) => !prev)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#121622] px-4 py-2 text-xs font-semibold text-slate-200 hover:border-emerald-500/30 hover:bg-white/[0.04] hover:text-white transition shadow-sm cursor-pointer"
+                            >
+                              {showAllModalTests ? (
+                                <>
+                                  <span>Show Less</span>
+                                  <ChevronUp size={14} className="text-emerald-400" />
+                                </>
+                              ) : (
+                                <>
+                                  <span>Show More</span>
+                                  <ChevronDown size={14} className="text-emerald-400" />
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>

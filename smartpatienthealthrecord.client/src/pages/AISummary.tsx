@@ -7,6 +7,8 @@ import {
   TestTube,
   Download,
   Loader2,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import Sidebar from "../components/Sidebar";
 import TopBar from "../components/TopBar";
@@ -68,6 +70,7 @@ export default function AISummary({ patient: initialPatient }: Props) {
   const [summaryData, setSummaryData] = useState<PatientLevelHealthSummary | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [testFilter, setTestFilter] = useState<"all" | "normal" | "abnormal">("all");
+  const [showAllTests, setShowAllTests] = useState(false);
 
   const handleDownloadPdf = async () => {
     if (!patient || downloadingPdf) return;
@@ -171,6 +174,17 @@ export default function AISummary({ patient: initialPatient }: Props) {
       (t) => (t.status || "").toLowerCase() === "high" || (t.status || "").toLowerCase() === "low"
     );
   }, [summaryData, testFilter]);
+
+  useEffect(() => {
+    setShowAllTests(false);
+  }, [testFilter, summaryData]);
+
+  const displayedTests = useMemo(() => {
+    if (filteredTests.length <= 10 || showAllTests) {
+      return filteredTests;
+    }
+    return filteredTests.slice(0, 10);
+  }, [filteredTests, showAllTests]);
 
   return (
     <div className="flex min-h-screen bg-ambient-canvas text-slate-100">
@@ -452,7 +466,7 @@ export default function AISummary({ patient: initialPatient }: Props) {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-white/[0.04] bg-[#0E121B]">
-                        {filteredTests.map((t) => (
+                        {displayedTests.map((t) => (
                           <tr key={t.medicalTestResultId} className="hover:bg-white/[0.02] transition">
                             <td className="px-4 py-3 font-semibold text-slate-200">{t.testName}</td>
                             <td className="px-4 py-3 font-mono font-bold text-white">{t.resultValue}</td>
@@ -471,6 +485,32 @@ export default function AISummary({ patient: initialPatient }: Props) {
                         ))}
                       </tbody>
                     </table>
+                  </div>
+                )}
+
+                {filteredTests.length > 10 && (
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+                    <p className="text-xs text-slate-400 font-mono">
+                      Showing {displayedTests.length} of {filteredTests.length} laboratory results
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAllTests((prev) => !prev)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#161B28] px-4 py-2 text-xs font-semibold text-slate-200 hover:border-teal-400/40 hover:bg-white/[0.04] hover:text-white transition shadow-sm cursor-pointer"
+                    >
+                      {showAllTests ? (
+                        <>
+                          <span>Show Less</span>
+                          <ChevronUp size={14} className="text-teal-400" />
+                        </>
+                      ) : (
+                        <>
+                          <span>Show More</span>
+                          <ChevronDown size={14} className="text-teal-400" />
+                        </>
+                      )}
+                    </button>
                   </div>
                 )}
               </section>

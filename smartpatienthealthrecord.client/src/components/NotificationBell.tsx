@@ -43,8 +43,27 @@ export default function NotificationBell({
   useEffect(() => {
     loadUnreadCount();
     const interval = setInterval(loadUnreadCount, 15000); // refresh every 15s
-    return () => clearInterval(interval);
-  }, [loadUnreadCount]);
+
+    const handleUpdate = () => {
+      loadUnreadCount();
+      if (open) {
+        loadNotifications();
+      }
+    };
+
+    const handleFocus = () => {
+      loadUnreadCount();
+    };
+
+    window.addEventListener("notifications-updated", handleUpdate);
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("notifications-updated", handleUpdate);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [loadUnreadCount, open, loadNotifications]);
 
   useEffect(() => {
     if (open) {
@@ -136,18 +155,20 @@ export default function NotificationBell({
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
         aria-expanded={open}
-        className={`relative flex h-10 items-center justify-center rounded-full px-2.5 transition ${
+        className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition ${
           theme === "dark"
-            ? "text-slate-300 hover:bg-white/10 hover:text-white"
-            : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            ? "border border-white/5 bg-[#121622] text-slate-300 hover:border-cyan-500/30 hover:bg-white/5 hover:text-white"
+            : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
         }`}
       >
-        <Bell size={20} />
+        <Bell size={19} />
 
         {unreadCount > 0 ? (
-          <span className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white shadow-sm glow-rose-sm animate-pulse">
+          <span
+            className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-extrabold text-white shadow-sm shadow-rose-950/50 border-2 border-[#090C13] leading-none"
+          >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}

@@ -5,6 +5,7 @@ import TopBar from "../components/TopBar";
 import {
   getMyMedicalRecords,
   type MedicalRecord,
+  type MedicalRecordDocument,
 } from "../services/medicalRecordService";
 
 import {
@@ -378,14 +379,22 @@ export default function MedicalRecords() {
                 ) : (
                   <div className="space-y-4">
                     {filteredRecords.map((record) => {
-                      // Look for any related document
-                      const relatedDoc = documents.find(
-                        (d) => (d.processingStatus || "").toLowerCase() === "completed"
-                      );
-                      const relatedTests = relatedDoc ? docTestsMap[relatedDoc.medicalDocumentId] || [] : [];
-                      const hasAbnormal = relatedTests.some(
+                      // Only use documents linked directly to this medical record
+                      const linkedDocs: (MedicalDocument | MedicalRecordDocument)[] = (record.documents && record.documents.length > 0)
+                        ? record.documents
+                        : documents.filter((d) => d.medicalRecordId === record.medicalRecordId);
+
+                      // Calculate tests and abnormal count ONLY for this record's linked documents
+                      const allRecordTests: MedicalTestResult[] = linkedDocs.flatMap((doc) => {
+                        const tList: MedicalTestResult[] = (doc.testResults && doc.testResults.length > 0)
+                          ? doc.testResults
+                          : docTestsMap[doc.medicalDocumentId] || [];
+                        return tList;
+                      });
+
+                      const abnormalCount = allRecordTests.filter(
                         (t) => (t.status || "").toLowerCase() === "high" || (t.status || "").toLowerCase() === "low"
-                      );
+                      ).length;
 
                       return (
                         <article
@@ -444,58 +453,103 @@ export default function MedicalRecords() {
                               </div>
                             </div>
 
-                            {/* Right: Attached Lab Results or Summary (5 cols) */}
+                            {/* Right: Attached Lab Results or Neutral Missing State (5 cols) */}
                             <div className="lg:col-span-5 space-y-2.5">
-                              <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
-                                  Diagnostic Lab Tests
-                                </span>
-                                {hasAbnormal && (
-                                  <span className="text-[10px] font-semibold text-amber-300 flex items-center gap-1">
-                                    <AlertTriangle size={11} className="text-amber-400" />
-                                    <span>1 Alert</span>
+                              {linkedDocs.length === 0 ? (
+                                <>
+                                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 block">
+                                    Diagnostic Reports
                                   </span>
-                                )}
-                              </div>
-
-                              {relatedTests.length > 0 ? (
-                                <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs space-y-1.5 font-mono">
-                                  {relatedTests.slice(0, 3).map((t) => (
-                                    <div
-                                      key={t.medicalTestResultId}
-                                      className={`flex items-center justify-between p-1 rounded ${
-                                        (t.status || "").toLowerCase() === "high" ||
-                                        (t.status || "").toLowerCase() === "low"
-                                          ? "bg-rose-500/10 text-rose-300 border border-rose-500/20"
-                                          : "text-slate-300"
-                                      }`}
-                                    >
-                                      <span className="truncate pr-2 font-sans font-medium text-slate-200">
-                                        {t.testName}
-                                      </span>
-                                      <span className="shrink-0 font-bold">
-                                        {t.resultValue} {t.unit} ({t.status})
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
+                                  <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs text-slate-400">
+                                    No diagnostic report linked to this record.
+                                  </div>
+                                </>
                               ) : (
-                                <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs text-slate-400 text-center">
-                                  No laboratory tests linked to this consultation.
-                                </div>
-                              )}
+                                <>
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                                      Diagnostic Lab Tests
+                                    </span>
+                                    {abnormalCount > 0 && (
+                                      <span className="text-[10px] font-semibold text-amber-300 flex items-center gap-1">
+                                        <AlertTriangle size={11} className="text-amber-400" />
+                                        <span>{abnormalCount} Alert{abnormalCount > 1 ? "s" : ""}</span>
+                                      </span>
+                                    )}
+                                  </div>
 
-                              {relatedDoc && (
-                                <div className="flex gap-2 pt-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleViewDocument(relatedDoc)}
-                                    className="flex-1 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition cursor-pointer flex items-center justify-center gap-1.5"
-                                  >
-                                    <Eye size={13} />
-                                    <span>Open Report Viewer</span>
-                                  </button>
-                                </div>
+                                  <div className="space-y-3">
+                                    {linkedDocs.map((doc) => {
+                                      const tests: MedicalTestResult[] = (doc.testResults && doc.testResults.length > 0)
+                                        ? doc.testResults
+                                        : docTestsMap[doc.medicalDocumentId] || [];
+                                      const fullDoc = documents.find((d) => d.medicalDocumentId === doc.medicalDocumentId) || {
+                                        medicalDocumentId: doc.medicalDocumentId,
+                                        patientId: record.patientId,
+                                        medicalRecordId: record.medicalRecordId,
+                                        uploadedByDoctorId: record.doctorId,
+                                        fileName: doc.fileName,
+                                        fileType: doc.fileType,
+                                        filePath: "",
+                                        uploadedAt: doc.uploadedAt,
+                                        processingStatus: doc.processingStatus,
+                                      };
+
+                                      return (
+                                        <div key={doc.medicalDocumentId} className="space-y-2">
+                                          {linkedDocs.length > 1 && (
+                                            <div className="text-[11px] font-medium text-slate-300 truncate">
+                                              {doc.fileName}
+                                            </div>
+                                          )}
+
+                                          {tests.length > 0 ? (
+                                            <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs space-y-1.5 font-mono">
+                                              {tests.slice(0, 4).map((t) => (
+                                                <div
+                                                  key={t.medicalTestResultId}
+                                                  className={`flex items-center justify-between p-1 rounded ${
+                                                    (t.status || "").toLowerCase() === "high" ||
+                                                    (t.status || "").toLowerCase() === "low"
+                                                      ? "bg-rose-500/10 text-rose-300 border border-rose-500/20"
+                                                      : "text-slate-300"
+                                                  }`}
+                                                >
+                                                  <span className="truncate pr-2 font-sans font-medium text-slate-200">
+                                                    {t.testName}
+                                                  </span>
+                                                  <span className="shrink-0 font-bold">
+                                                    {t.resultValue} {t.unit} ({t.status})
+                                                  </span>
+                                                </div>
+                                              ))}
+                                              {tests.length > 4 && (
+                                                <div className="text-[10px] text-slate-400 pt-1 text-center font-sans">
+                                                  +{tests.length - 4} more tests in report
+                                                </div>
+                                              )}
+                                            </div>
+                                          ) : (
+                                            <div className="rounded-xl border border-white/[0.06] bg-[#161B28] p-3 text-xs text-slate-400 text-center">
+                                              No laboratory tests extracted.
+                                            </div>
+                                          )}
+
+                                          <div className="flex gap-2 pt-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => handleViewDocument(fullDoc)}
+                                              className="flex-1 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-500/25 transition cursor-pointer flex items-center justify-center gap-1.5"
+                                            >
+                                              <Eye size={13} />
+                                              <span>Open Report Viewer</span>
+                                            </button>
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </>
                               )}
                             </div>
                           </div>

@@ -45,52 +45,52 @@ export default function HospitalSidebar() {
       </div>
 
       {/* Navigation Menu */}
-      <nav className="mt-4 flex-1 space-y-1 px-3 overflow-y-auto">
+      <nav className="mt-4 flex-1 space-y-1.5 px-3 overflow-y-auto">
         <HospitalSidebarItem
           to="/hospital-dashboard"
-          icon={<House size={18} />}
+          icon={<House size={20} />}
           text="Overview"
         />
 
         <HospitalSidebarItem
           to="/hospital/profile"
-          icon={<User size={18} />}
+          icon={<User size={20} />}
           text="Hospital Profile"
         />
 
         <HospitalSidebarItem
           to="/hospital/doctors"
-          icon={<UserRound size={18} />}
+          icon={<UserRound size={20} />}
           text="Doctors"
         />
 
         <HospitalSidebarItem
           to="/hospital/patients"
-          icon={<Users size={18} />}
+          icon={<Users size={20} />}
           text="Patients"
         />
 
         <HospitalSidebarItem
           to="/hospital/medical-records"
-          icon={<FileText size={18} />}
+          icon={<FileText size={20} />}
           text="Medical Records"
         />
 
         <HospitalSidebarItem
           to="/hospital/reports"
-          icon={<BarChart3 size={18} />}
+          icon={<BarChart3 size={20} />}
           text="Hospital Analytics"
         />
 
         <HospitalSidebarItem
           to="/hospital/settings"
-          icon={<Settings size={18} />}
+          icon={<Settings size={20} />}
           text="Settings"
         />
 
         <HospitalSidebarItem
           to="/hospital/help"
-          icon={<CircleHelp size={18} />}
+          icon={<CircleHelp size={20} />}
           text="Help"
         />
       </nav>
@@ -100,9 +100,9 @@ export default function HospitalSidebar() {
         <button
           type="button"
           onClick={logout}
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-xs font-semibold text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-400"
+          className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-400 cursor-pointer"
         >
-          <LogOut size={16} />
+          <LogOut size={18} />
           <span>Logout</span>
         </button>
       </div>
@@ -125,10 +125,10 @@ function HospitalSidebarItem({
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
+        `group relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-all ${
           isActive
-            ? "bg-[#141A24] text-white shadow-sm border border-sky-500/20"
-            : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+            ? "bg-[#141A24] text-white shadow-sm border border-sky-500/20 font-semibold"
+            : "text-slate-300 hover:bg-white/[0.04] hover:text-white"
         }`
       }
     >
@@ -137,10 +137,10 @@ function HospitalSidebarItem({
           {isActive && (
             <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-r-full bg-sky-400 glow-cyan-sm" />
           )}
-          <span className={isActive ? "text-sky-400" : "text-slate-400 group-hover:text-slate-200"}>
+          <span className={`shrink-0 ${isActive ? "text-sky-400" : "text-slate-400 group-hover:text-slate-200"}`}>
             {icon}
           </span>
-          <span className="tracking-tight">{text}</span>
+          <span className="tracking-tight truncate">{text}</span>
         </>
       )}
     </NavLink>
