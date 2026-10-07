@@ -32,6 +32,17 @@ namespace SmartPatientHealthRecord.Server.Services
 
     Hospital? linkedHospital = null;
 
+if (role == "patient")
+{
+    if (string.IsNullOrWhiteSpace(request.AadhaarNumber) ||
+        !System.Text.RegularExpressions.Regex.IsMatch(request.AadhaarNumber.Trim(), @"^\d{12}$"))
+    {
+        throw new ArgumentException(
+            "Aadhaar Number must be exactly 12 digits.",
+            nameof(request.AadhaarNumber));
+    }
+}
+
 if (role == "doctor")
 {
     if (string.IsNullOrWhiteSpace(request.HospitalCode))
@@ -77,6 +88,7 @@ if (role == "doctor")
             {
                 UserId = user.Id,
                 FullName = request.FullName,
+                AadhaarNumber = request.AadhaarNumber!.Trim(),
                 Gender = request.Gender,
                 DOB = request.DOB,
                 Occupation = request.Occupation,

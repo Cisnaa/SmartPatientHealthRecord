@@ -31,7 +31,8 @@ namespace SmartPatientHealthRecord.Server.Controllers
 
                 return Ok(result);
             }
-            catch (ArgumentException exception) when (exception.ParamName == nameof(RegisterRequest.HospitalCode))
+            catch (ArgumentException exception) when (exception.ParamName == nameof(RegisterRequest.HospitalCode) ||
+                                                      exception.ParamName == nameof(RegisterRequest.AadhaarNumber))
             {
                 return BadRequest(exception.Message);
             }

@@ -11,6 +11,7 @@ interface Props {
 export default function PatientForm({ previewData, setPreviewData }: Props) {
   const [form, setForm] = useState({
     fullName: "",
+    aadhaarNumber: "",
     phone: "",
     gender: "",
     dob: "",
@@ -27,21 +28,50 @@ export default function PatientForm({ previewData, setPreviewData }: Props) {
   const [displayId, setDisplayId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [aadhaarError, setAadhaarError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   const change = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    if (name === "aadhaarNumber") {
+      // Accept only numeric digits and limit to exactly 12 digits
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 12);
+      setForm((prev) => ({ ...prev, aadhaarNumber: digitsOnly }));
+      if (digitsOnly.length > 0 && digitsOnly.length < 12) {
+        setAadhaarError("Aadhaar Number must be exactly 12 digits.");
+      } else {
+        setAadhaarError("");
+      }
+      return;
+    }
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (name === "fullName") {
       setPreviewData({ ...previewData, name: value });
+    }
+  };
+
+  const handleAadhaarBlur = () => {
+    if (!form.aadhaarNumber) {
+      setAadhaarError("Aadhaar Number is required.");
+    } else if (form.aadhaarNumber.length !== 12) {
+      setAadhaarError("Aadhaar Number must be exactly 12 digits.");
+    } else {
+      setAadhaarError("");
     }
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!form.aadhaarNumber || form.aadhaarNumber.length !== 12) {
+      const msg = "Aadhaar Number must be exactly 12 digits.";
+      setAadhaarError(msg);
+      setError(msg);
+      return;
+    }
 
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
@@ -96,6 +126,32 @@ export default function PatientForm({ previewData, setPreviewData }: Props) {
             onChange={change}
             className="w-full bg-[#080C16]/85 border border-teal-400/25 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#2DD4BF] focus:shadow-[0_0_15px_rgba(45,212,191,0.3)] transition"
           />
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-[0.04em] text-[#94A3B8] mb-1.5">
+            Aadhaar Number *
+          </label>
+          <input
+            required
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]{12}"
+            maxLength={12}
+            name="aadhaarNumber"
+            placeholder="Enter 12-digit Aadhaar number"
+            value={form.aadhaarNumber}
+            onChange={change}
+            onBlur={handleAadhaarBlur}
+            className={`w-full bg-[#080C16]/85 border rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none transition ${
+              aadhaarError
+                ? "border-red-500/60 focus:border-red-400 focus:shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+                : "border-teal-400/25 focus:border-[#2DD4BF] focus:shadow-[0_0_15px_rgba(45,212,191,0.3)]"
+            }`}
+          />
+          {aadhaarError && (
+            <p className="mt-1 text-[11px] text-red-400 font-medium">{aadhaarError}</p>
+          )}
         </div>
 
         <div>
