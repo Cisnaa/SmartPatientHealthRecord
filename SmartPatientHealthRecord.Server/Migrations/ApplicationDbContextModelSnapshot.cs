@@ -71,7 +71,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Appointments");
+                    b.ToTable("Appointments", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Doctor", b =>
@@ -118,7 +118,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Doctors");
+                    b.ToTable("Doctors", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessAudit", b =>
@@ -159,7 +159,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("EmergencyAccessSessionId");
 
-                    b.ToTable("EmergencyAccessAudits");
+                    b.ToTable("EmergencyAccessAudits", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyAccessSession", b =>
@@ -205,7 +205,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("TokenHash");
 
-                    b.ToTable("EmergencyAccessSessions");
+                    b.ToTable("EmergencyAccessSessions", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyDispatchAudit", b =>
@@ -245,7 +245,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("EmergencyRequestId");
 
-                    b.ToTable("EmergencyDispatchAudits");
+                    b.ToTable("EmergencyDispatchAudits", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyProfile", b =>
@@ -298,7 +298,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.HasIndex("PatientId")
                         .IsUnique();
 
-                    b.ToTable("EmergencyProfiles");
+                    b.ToTable("EmergencyProfiles", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.EmergencyRequest", b =>
@@ -379,7 +379,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("EmergencyRequests");
+                    b.ToTable("EmergencyRequests", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Hospital", b =>
@@ -422,7 +422,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Hospitals");
+                    b.ToTable("Hospitals", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.HospitalStaff", b =>
@@ -454,7 +454,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("HospitalStaffs");
+                    b.ToTable("HospitalStaffs", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalDocument", b =>
@@ -508,7 +508,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("UploadedByDoctorId");
 
-                    b.ToTable("MedicalDocuments");
+                    b.ToTable("MedicalDocuments", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalRecord", b =>
@@ -549,7 +549,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("MedicalRecords");
+                    b.ToTable("MedicalRecords", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.MedicalTestResult", b =>
@@ -632,7 +632,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications");
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Patient", b =>
@@ -689,7 +689,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Patients");
+                    b.ToTable("Patients", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.User", b =>
@@ -723,7 +723,7 @@ namespace SmartPatientHealthRecord.Server.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("SmartPatientHealthRecord.Server.Models.Appointment", b =>
